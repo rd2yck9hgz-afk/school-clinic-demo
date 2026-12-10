@@ -1,0 +1,2421 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>校医工作系统</title>
+    <style>
+      :root{
+        --bg:#f2f5f2;
+        --surface:#ffffff;
+        --surface-2:#e9efe9;
+        --ink:#1d2b25;
+        --ink-2:#43564d;
+        --muted:#68796f;
+        --line:#d8e0d8;
+        --accent:#0d7268;
+        --accent-strong:#095a52;
+        --accent-soft:#e0efec;
+        --amber:#c47b06;
+        --amber-bg:#fdf0d3;
+        --red:#e02b1d;
+        --red-bg:#fde3df;
+        --ok:#0f9d4c;
+        --ok-bg:#dcf5e3;
+        --shadow:0 10px 30px rgba(23,43,35,.10);
+        --radius:14px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0f1714;
+          --surface:#182420;
+          --surface-2:#1f2f28;
+          --ink:#e8f0ea;
+          --ink-2:#b9c8be;
+          --muted:#8fa398;
+          --line:#2c3f36;
+          --accent:#3dbfa9;
+          --accent-strong:#6fd8c4;
+          --accent-soft:#173a33;
+          --amber:#f7cd72;
+          --amber-bg:#453818;
+          --red:#ff9d94;
+          --red-bg:#4a2622;
+          --ok:#93e2ab;
+          --ok-bg:#22402c;
+          --shadow:0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      *{box-sizing:border-box}
+      html{-webkit-text-size-adjust:100%}
+      body{
+        margin:0;background:var(--bg);color:var(--ink);
+        font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-size:13.5px;line-height:1.5;
+      }
+      button,[role="button"],select,input,textarea{font:inherit;color:inherit}
+      button,select,input:not([type="file"]),textarea{min-height:40px}
+      button{cursor:pointer}
+      :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+      .app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+
+      /* ---------- sidebar ---------- */
+      .sidebar{
+        background:var(--surface);border-right:1px solid var(--line);
+        padding:18px 14px 20px;position:sticky;top:0;height:100vh;overflow-y:auto;
+        display:flex;flex-direction:column;gap:4px;
+      }
+      .side-label{font-size:12px;letter-spacing:.08em;color:var(--muted);margin:16px 10px 6px}
+      .side-label:first-child{margin-top:2px}
+      .nav-item{
+        display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+        background:none;border:0;border-radius:10px;padding:9px 10px;min-height:42px;
+        color:var(--ink-2);font-size:13px;
+      }
+      .nav-item svg{flex:0 0 auto;width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .nav-item:hover{background:var(--surface-2)}
+      .nav-item.active{background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
+      .nav-count{margin-left:auto;font-size:12px;background:var(--surface-2);color:var(--muted);border-radius:99px;padding:1px 8px}
+      .nav-item.active .nav-count{background:var(--surface);color:var(--accent-strong)}
+      .side-foot{margin-top:auto;padding:14px 10px 2px;border-top:1px solid var(--line)}
+      .side-foot p{margin:0 0 10px;font-size:12.5px;color:var(--muted);line-height:1.6}
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:7px;
+        border:1px solid var(--line);background:var(--surface);color:var(--ink);
+        border-radius:10px;padding:8px 14px;font-size:13px;min-height:40px;text-decoration:none;
+      }
+      .btn:hover{border-color:var(--accent);color:var(--accent-strong)}
+      .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+      .btn.primary:hover{background:var(--accent-strong);color:#fff}
+      .btn.small{min-height:34px;padding:4px 10px;font-size:12.5px;border-radius:8px}
+      .btn.danger:hover{border-color:var(--red);color:var(--red)}
+      .btn.block{width:100%}
+      .btn + .btn{margin-top:8px}
+      .side-foot .btn + .btn{margin-top:8px}
+
+      .menu-toggle{display:none}
+
+      /* ---------- main ---------- */
+      main{padding:26px 30px 60px;min-width:0}
+      .wrap{max-width:1180px;margin:0 auto}
+      h1{font-size:23px;margin:0 0 4px;font-weight:700;letter-spacing:.01em}
+      h2{font-size:15.5px;margin:0;font-weight:700}
+      .sub{color:var(--muted);margin:0 0 20px;font-size:13px}
+      .view-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:18px}
+      .view-head .spacer{flex:1}
+      .view-head .actions{display:flex;gap:8px;flex-wrap:wrap}
+      .view-head .actions .btn + .btn{margin-top:0}
+
+      /* dashboard stat strip */
+      .stat-strip{
+        display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+        background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+        overflow:hidden;margin-bottom:18px;
+      }
+      .stat{padding:12px 14px;border-left:1px solid var(--line)}
+      .stat:first-child{border-left:0}
+      .stat .num{font-size:25px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+      .stat .lbl{color:var(--muted);font-size:12px;margin-top:2px}
+      .stat.warn .num{color:var(--amber)}
+      .stat.bad .num{color:var(--red)}
+
+      .cols{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+      .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:18px}
+      .panel > h2{margin-bottom:12px}
+      .panel .panel-note{color:var(--muted);font-size:13px;margin:-6px 0 12px}
+
+      .todo{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}
+      .todo:first-of-type{border-top:0}
+      .todo .dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;margin-top:6px}
+      .dot.red{background:#ff3b26;box-shadow:0 0 0 3px rgba(255,59,38,.20)}
+      .dot.amber{background:#ffb020;box-shadow:0 0 0 3px rgba(255,176,32,.26)}
+      .dot.teal{background:#0ec98d;box-shadow:0 0 0 3px rgba(14,201,141,.20)}
+      .todo .txt{flex:1;min-width:0}
+      .todo .txt b{font-weight:600}
+      .todo .txt span{display:block;color:var(--muted);font-size:13px}
+      .todo button{flex:0 0 auto}
+      .empty{color:var(--muted);padding:14px 0 6px;font-size:14px}
+
+      .mod-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;min-height:44px}
+      .mod-row:first-of-type{border-top:0}
+      .mod-row .nm{width:118px;flex:0 0 auto;font-weight:600;font-size:13.5px}
+      .mod-row .bar{flex:1;height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+      .mod-row .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+      .mod-row .ct{width:64px;flex:0 0 auto;text-align:right;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+      .mod-row:hover .nm{color:var(--accent-strong)}
+
+      .recent{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+      .recent:first-of-type{border-top:0}
+      .recent .when{flex:0 0 auto;color:var(--muted);font-size:13px;width:86px;font-variant-numeric:tabular-nums}
+      .recent .what{flex:1;min-width:0}
+      .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent-strong);margin-right:6px;white-space:nowrap}
+
+      /* toolbar + table */
+      .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+      .toolbar .search{flex:1 1 220px;position:relative}
+      .toolbar input[type="search"],.toolbar select{
+        width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;
+      }
+      .toolbar .fselect{flex:0 1 180px}
+      .tablebox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:auto;max-height:64vh;scrollbar-color:var(--muted) var(--surface-2)}
+      .tablebox::-webkit-scrollbar{width:14px;height:14px}
+      .tablebox::-webkit-scrollbar-track{background:var(--surface-2)}
+      .tablebox::-webkit-scrollbar-thumb{background:var(--muted);border-radius:8px;border:3px solid var(--surface-2)}
+      .tablebox::-webkit-scrollbar-thumb:hover{background:var(--ink-2)}
+      table{width:100%;border-collapse:collapse;font-size:12.5px}
+      thead th{
+        text-align:left;background:var(--surface-2);color:var(--ink-2);font-weight:600;font-size:12px;
+        padding:7px 10px;white-space:nowrap;border-bottom:1px solid var(--line);
+        position:sticky;top:0;z-index:3;
+      }
+      tbody td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+      th.selcol,td.selcol{width:54px;text-align:center;white-space:nowrap}
+      .selcol input[type="checkbox"]{width:17px;height:17px;min-height:0;vertical-align:middle;accent-color:var(--accent);cursor:pointer}
+      .selcol .selall-lbl{font-size:11.5px;margin-left:3px;vertical-align:middle}
+      .selbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+      .selbar[hidden]{display:none}
+      .selbar .btn + .btn{margin-top:0}
+      .cluster-item.level-closed{border-color:var(--line);background:var(--surface-2)}
+      .cluster-item.level-closed .c-main b{color:var(--ink-2)}
+      tbody tr:last-child td{border-bottom:0}
+      tbody tr:hover{background:var(--accent-soft)}
+      td.num,th.num{font-variant-numeric:tabular-nums}
+      td.rowacts{white-space:nowrap;text-align:right}
+      .pill{display:inline-block;font-size:12.5px;padding:1px 9px;border-radius:99px;white-space:nowrap}
+      .pill.ok{background:var(--ok-bg);color:var(--ok)}
+      .pill.amber{background:var(--amber-bg);color:var(--amber)}
+      .pill.red{background:var(--red-bg);color:var(--red)}
+      .pill.plain{background:var(--surface-2);color:var(--ink-2)}
+      .table-empty{padding:34px 20px;text-align:center;color:var(--muted)}
+      .table-empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+
+      /* modal form */
+      .overlay{
+        position:fixed;inset:0;background:rgba(12,22,18,.5);display:none;
+        align-items:flex-start;justify-content:center;padding:22px 14px;z-index:50;overflow-y:auto;
+      }
+      .overlay.open{display:flex}
+      .dialog{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);width:100%;max-width:620px;padding:22px 22px 18px;max-height:calc(100vh - 40px);overflow-y:auto}
+      .dialog .dactions{position:sticky;bottom:-18px;background:var(--surface);padding:10px 0 2px}
+      .dialog h2{margin-bottom:4px}
+      .dialog .dsub{color:var(--muted);font-size:13px;margin:0 0 16px}
+      .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+      .field{display:flex;flex-direction:column;gap:5px}
+      .field.full{grid-column:1/-1}
+      .field label{font-size:13px;color:var(--ink-2);font-weight:600}
+      .field label .req{color:var(--red)}
+      .field .fhint{font-size:12.5px;color:var(--muted);line-height:1.5}
+      .field input,.field select,.field textarea{
+        border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 11px;width:100%;
+      }
+      .field textarea{min-height:74px;resize:vertical}
+      .dialog .dactions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+      .dialog .dactions .btn + .btn{margin-top:0}
+      .ferr{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
+
+      /* spreadsheet import preview */
+      .imp-map{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 4px}
+      .imp-map th,.imp-map td{padding:6px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+      .imp-map thead th{border-top:0;color:var(--ink-2);font-size:13px}
+      .imp-map tr.imp-warnrow td{background:var(--amber-bg)}
+      .imp-warntxt{color:var(--amber);font-weight:600}
+      .imp-list{margin:6px 0;padding-left:20px;font-size:13.5px;color:var(--ink-2);line-height:1.85}
+      .imp-prevbox{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+      .imp-prevbox table{font-size:13px}
+      .imp-prevbox td,.imp-prevbox th{white-space:normal}
+      .imp-check{display:flex;gap:9px;align-items:flex-start;font-size:14px;margin-top:12px;line-height:1.5}
+      .imp-check input{width:19px;height:19px;min-height:0;flex:0 0 auto;margin-top:2px}
+      .imp-sec{font-weight:700;margin:16px 0 2px;font-size:14.5px}
+
+      .toast{
+        position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+        background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;
+        opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:80;max-width:90vw;text-align:center;
+      }
+      .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+      .backup-row{display:flex;gap:10px;flex-wrap:wrap}
+      .backup-row .btn + .btn{margin-top:0}
+
+      /* clinic: trauma rows + weekly summary */
+      tbody tr.row-trauma{background:var(--red-bg)}
+      tbody tr.row-trauma:hover{background:var(--red-bg)}
+      /* fever: cluster rows */
+      tbody tr.row-cluster{background:var(--red-bg)}
+      tbody tr.row-cluster:hover{background:var(--red-bg)}
+      tbody tr.row-warn4{background:var(--amber-bg)}
+      tbody tr.row-warn4:hover{background:var(--amber-bg)}
+      /* fever: class blocks — cluster class in red text, merged date note, gap row between blocks */
+      tbody tr.row-block-red td{color:var(--red)}
+      tbody td.cluster-note{color:var(--red);font-weight:600;background:var(--red-bg);vertical-align:middle;line-height:1.7;min-width:128px;white-space:normal}
+      tbody tr.block-gap td{padding:0;height:16px;border-bottom:0;background:var(--bg)}
+      tbody tr.block-gap:hover{background:transparent}
+      .cell-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+      .cell-btns .btn{background:var(--surface)}
+      td.cluster-note .cell-btns .btn{border-color:var(--red);color:var(--red)}
+      .cluster-list{display:grid;gap:10px}
+      .cluster-item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;background:var(--surface)}
+      .cluster-item.level-red{border-color:var(--red);background:var(--red-bg)}
+      .cluster-item.level-amber{border-color:var(--amber);background:var(--amber-bg)}
+      .cluster-item .c-main{flex:1;min-width:200px}
+      .cluster-item .c-main b{font-size:15px}
+      .cluster-item .c-sub{color:var(--ink-2);font-size:13px;margin-top:2px;line-height:1.6}
+      .iso-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:18px}
+      .iso-stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+      .iso-stat .num{font-size:24px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+      .iso-stat .lbl{color:var(--muted);font-size:13px;margin-top:2px}
+      .iso-stat .detail{color:var(--ink-2);font-size:13px;margin-top:6px}
+      @media (max-width:700px){.iso-stats{grid-template-columns:1fr}}
+      .week-toggle{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+      .week-toggle .btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+      .week-toggle .range{color:var(--muted);font-size:13px}
+      .sum-table{width:100%;border-collapse:collapse;font-size:12.5px}
+      .sum-table th,.sum-table td{padding:6px 8px;border-top:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
+      .sum-table thead th{border-top:0;color:var(--ink-2);font-size:13px;font-weight:600}
+      .sum-table tfoot td{font-weight:700}
+      .sum-table .hl{color:var(--red);font-weight:600}
+
+      @media (max-width:900px){
+        .cols{grid-template-columns:1fr}
+        .stat-strip{grid-template-columns:1fr 1fr}
+        .stat:nth-child(3){border-left:0}
+        .stat{border-top:1px solid var(--line)}
+        .stat:nth-child(-n+2){border-top:0}
+      }
+      @media (max-width:760px){
+        .app{grid-template-columns:1fr}
+        .menu-toggle{
+          display:flex;align-items:center;gap:8px;width:100%;margin-bottom:6px;
+          background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-weight:600;min-height:44px;
+        }
+        .sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 14px 16px}
+        .sidebar nav{display:none}
+        .sidebar nav.open{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+        .sidebar .side-label{grid-column:1/-1}
+        .side-foot{display:none}
+        .side-foot.open{display:block}
+        main{padding:18px 14px 48px}
+        h1{font-size:23px}
+        .form-grid{grid-template-columns:1fr}
+        /* table -> stacked cards */
+        .tablebox{border:0;background:transparent;overflow:visible;max-height:none}
+        table,tbody,tr,td{display:block;width:100%}
+        thead{display:none}
+        tbody tr{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 4px}
+        tbody td{border-bottom:0;padding:5px 12px;display:flex;gap:10px;justify-content:space-between;align-items:baseline}
+        tbody td::before{content:attr(data-label);color:var(--muted);font-size:12.5px;flex:0 0 84px}
+        tbody td.rowacts{justify-content:flex-end;padding-top:8px}
+        tbody td.rowacts::before{content:""}
+        tbody tr.block-gap{background:transparent;border:0;border-radius:0;height:10px;margin:0;padding:0}
+        tbody tr.block-gap td{display:none}
+        .recent .when{width:74px}
+        .mod-row .nm{width:96px}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <button class="menu-toggle" id="menuToggle" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          选择工作模块
+        </button>
+        <nav id="mainNav" aria-label="工作模块"></nav>
+        <div class="side-foot" id="sideFoot">
+          <p>记录会自动保存在这台电脑的浏览器里，关掉页面下次打开还在。换电脑或换新版系统前，先导出一份备份存好。</p>
+          <button class="btn block" id="btnBackupSide">导出全部备份</button>
+          <button class="btn block" id="btnImportSide">导入备份文件</button>
+        </div>
+      </aside>
+
+      <main>
+        <div class="wrap" id="viewRoot"></div>
+      </main>
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="dialog" role="dialog" aria-modal="true" id="dialogBox"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden />
+    <input type="file" id="sheetInput" accept=".xlsx,.csv" hidden />
+
+    <script>
+      "use strict";
+      /* ================= helpers ================= */
+      function pad(n){return String(n).padStart(2,"0");}
+      function isoOf(date){return date.getFullYear()+"-"+pad(date.getMonth()+1)+"-"+pad(date.getDate());}
+      function dOff(days){var t=new Date();t.setDate(t.getDate()+days);return isoOf(t);}
+      function todayStr(){return dOff(0);}
+      function fmtDate(s){
+        if(!s) return "—";
+        var p=String(s).slice(0,10).split("-"); if(p.length!==3) return s;
+        return Number(p[1])+"月"+Number(p[2])+"日";
+      }
+      function fmtDateTime(s){
+        if(!s) return "—";
+        var str=String(s), t=str.length>10?str.slice(11,16):"";
+        return fmtDate(str)+(t?" "+t:"");
+      }
+      function nowLocal(){ var n=new Date(); return isoOf(n)+"T"+pad(n.getHours())+":"+pad(n.getMinutes()); }
+      function daysUntil(s){
+        if(!s) return null;
+        var a=new Date(todayStr()+"T00:00:00"), b=new Date(s+"T00:00:00");
+        return Math.round((b-a)/86400000);
+      }
+      function esc(v){
+        if(v===null||v===undefined) return "";
+        return String(v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});
+      }
+      /* 班级名规范化：同一个班的不同写法（六年5班、六年级五班、六年级５班、6年级5班、多余空格、六（5）班）
+         统一成标准名“六年级5班”（年级用汉字、班号用数字，和班级名单一致）。
+         分组、排序、聚集计算、统计、导入、显示都用规范化后的名字，同一个班永远合成一块。认不出的写法原样返回（只去掉空格）。 */
+      function normCls(v){
+        var s=String(v===null||v===undefined?"":v);
+        s=s.replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);});
+        s=s.replace(/[\s　]/g,"");
+        var CN={"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10,"十一":11,"十二":12};
+        var GCN=["","一","二","三","四","五","六","七","八","九","十","十一","十二"];
+        function num(x){ if(CN[x]!==undefined) return CN[x]; var n=parseInt(x,10); return isNaN(n)?0:n; }
+        var m=s.match(/^(\d+|[一二三四五六七八九十]+)年级?(\d+|[一二三四五六七八九十]+)班$/);
+        if(m){ var g=num(m[1]), c=num(m[2]); if(g>0&&c>0) return (GCN[g]||g)+"年级"+c+"班"; }
+        var m2=s.match(/^(\d+|[一二三四五六七八九十]+)[（(](\d+)[）)]班$/);
+        if(m2){ var g2=num(m2[1]), c2=num(m2[2]); if(g2>0&&c2>0) return (GCN[g2]||g2)+"年级"+c2+"班"; }
+        return s;
+      }
+      var uidSeq=1;
+      function uid(){return "r"+(Date.now().toString(36))+(uidSeq++);}
+      var toastTimer=null;
+      function toast(msg){
+        var el=document.getElementById("toast");
+        el.textContent=msg; el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer=setTimeout(function(){el.classList.remove("show");},2600);
+      }
+
+      /* ================= icons ================= */
+      var ICONS={
+        dash:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+        clinic:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>',
+        fever:'<svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 0 1 4 0v9.3a4.5 4.5 0 1 1-4 0z"/><circle cx="12" cy="17.5" r="1.6"/></svg>',
+        vomit:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r=".5"/><circle cx="15" cy="10" r=".5"/><path d="M8.3 16.2c1.2-1.1 2.5-1.1 3.7 0 1.2 1.1 2.5 1.1 3.7 0"/></svg>',
+        virus:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="10.5" cy="10.5" r=".4"/><circle cx="13.8" cy="13.2" r=".4"/></svg>',
+        checkup:'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9.5 5a2.5 2.5 0 0 1 5 0"/><path d="M9.5 14.5l2 2 3.5-4"/></svg>',
+        injury:'<svg viewBox="0 0 24 24"><path d="M12 4L2.8 20h18.4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".4"/></svg>',
+        morning:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>',
+        eye:'<svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+        edu:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M20 18H6.5"/></svg>',
+        training:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.5 14.6c2.9-.2 4.9 1.5 5.4 4.4"/></svg>',
+        box:'<svg viewBox="0 0 24 24"><path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8L12 12.5 20.5 8M12 12.5v8"/></svg>',
+        shield:'<svg viewBox="0 0 24 24"><path d="M12 3l7 2.5v5.2c0 4.6-3 8-7 9.8-4-1.8-7-5.2-7-9.8V5.5z"/><path d="M12 8.5v6M9 11.5h6"/></svg>',
+        isolation:'<svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/><path d="M12 8v3M10.5 9.5h3"/></svg>'
+      };
+</script>
+    <script>
+      "use strict";
+      /* ================= module definitions ================= */
+      var CLASS_SIZES={"六年级1班":31,"六年级2班":34,"六年级3班":27,"六年级4班":30,"六年级5班":26,"六年级6班":30};
+      var CLASS_LIST=["六年级1班","六年级2班","六年级3班","六年级4班","六年级5班","六年级6班"];
+      var GROUPS=["学生健康","日常检查","培训与宣教","物资"];
+      var MODULES=[
+        { id:"clinic", name:"日常接诊", group:"学生健康", icon:"clinic", dateKey:"date",
+          summary:["name","grade","cls","symptom"],
+          fields:[
+            {k:"date",label:"日期",type:"date",req:1},
+            {k:"time",label:"时间",type:"time"},
+            {k:"grade",label:"年级",type:"select",opts:["六年级"]},
+            {k:"cls",label:"班级",type:"select",opts:["1班","2班","3班","4班","5班","6班"],req:1},
+            {k:"name",label:"姓名",type:"text",req:1,ph:"学生姓名"},
+            {k:"sex",label:"性别",type:"select",opts:["男","女"]},
+            {k:"symptom",label:"症状",type:"text",req:1,ph:"如 头痛、腹痛、擦伤"},
+            {k:"course",label:"经过",type:"text",ph:"如 体育课跑步时摔倒"},
+            {k:"treat",label:"治疗",type:"text",ph:"如 测体温 37.2℃，建议就医、回家休息"},
+            {k:"escort",label:"陪诊老师",type:"text",ph:"陪同就诊 / 处理的老师"},
+            {k:"note",label:"备注（外伤）",type:"select",opts:["1"],ph:"外伤填 1",hint:"外伤填 1，不是外伤留空。填 1 的记录整行标红，计入每周汇总的外伤数。"}
+          ],
+          cols:["date","time","grade","cls","name","sex","symptom","course","treat","escort","note"] },
+        { id:"fever", name:"发热记录", group:"学生健康", icon:"fever", dateKey:"date",
+          summary:["name","cls","symptom"],
+          filter:{key:"isFever",label:"按是否发热筛选"},
+          fields:[
+            {k:"date",label:"日期",type:"date",req:1},
+            {k:"cls",label:"班级",type:"select",opts:CLASS_LIST,req:1},
+            {k:"name",label:"姓名",type:"text",req:1,ph:"学生姓名"},
+            {k:"sex",label:"性别",type:"select",opts:["男","女"]},
+            {k:"age",label:"年龄",type:"number",step:"1"},
+            {k:"absenceType",label:"缺勤类型",type:"text",ph:"如 因病缺勤"},
+            {k:"onset",label:"发生时间（症状首次出现）",type:"datetime"},
+            {k:"recover",label:"痊愈时间",type:"datetime"},
+            {k:"expectBack",label:"可返校时间（痊愈时间后48小时·自动算）",type:"datetime",computed:1},
+            {k:"backTime",label:"返校时间",type:"date"},
+            {k:"reportTime",label:"报告时间",type:"date"},
+            {k:"isFever",label:"是否发热",type:"select",opts:["是","否"]},
+            {k:"symptom",label:"症状",type:"text",ph:"如 嗓子干痒、偶尔咳嗽、流涕"},
+            {k:"isVisit",label:"是否就医",type:"select",opts:["是","否"]},
+            {k:"visitTime",label:"就诊时间",type:"date"},
+            {k:"hospital",label:"就诊医院",type:"text",ph:"如 天坛医院儿科、市儿童医院"},
+            {k:"diagnosis",label:"诊断",type:"text",ph:"如 甲流、急性支气管炎"},
+            {k:"inSchool",label:"是否在校内发生",type:"select",opts:["是","否"]},
+            {k:"sampling",label:"采样",type:"select",opts:["未采样","已采样"]},
+            {k:"fluLike",label:"流感样病例",type:"select",opts:["是","否"]}
+          ],
+          cols:["date","cls","name","sex","age","absenceType","onset","recover","expectBack","backTime","reportTime","isFever","symptom","isVisit","visitTime","hospital","diagnosis","inSchool","sampling","fluLike"] },
+        { id:"vomit", name:"呕吐记录", group:"学生健康", icon:"vomit", dateKey:"onset",
+          summary:["name","cls","symptom"],
+          fields:[
+            {k:"onset",label:"症状开始时间",type:"datetime",req:1},
+            {k:"symptom",label:"目前症状",type:"text",req:1,ph:"如 呕吐、腹痛"},
+            {k:"cls",label:"班级",type:"select",opts:CLASS_LIST,req:1},
+            {k:"name",label:"姓名",type:"text",req:1,ph:"学生姓名"},
+            {k:"sex",label:"性别",type:"select",opts:["男","女"]},
+            {k:"maxTemp",label:"最高体温",type:"number",step:"0.1",ph:"如 37.8"},
+            {k:"curTemp",label:"目前体温",type:"number",step:"0.1",ph:"如 37.2"},
+            {k:"visitTime",label:"就诊时间",type:"datetime"},
+            {k:"diagnosis",label:"诊断",type:"text",ph:"如 急性胃肠炎"},
+            {k:"hospital",label:"就诊医院",type:"text",ph:"如 市儿童医院"},
+            {k:"goneTime",label:"症状完全消失时间",type:"datetime"},
+            {k:"canBack",label:"可返校时间（症状消失后72小时·自动算）",type:"datetime",computed:1}
+          ],
+          cols:["onset","symptom","cls","name","sex","maxTemp","curTemp","visitTime","diagnosis","hospital","goneTime","canBack"] },
+        { id:"infectious", name:"传染病记录", group:"学生健康", icon:"virus", dateKey:"reportTime",
+          summary:["name","cls","disease"],
+          filter:{key:"disease",label:"按疾病筛选"},
+          fields:[
+            {k:"reportTime",label:"报告时间",type:"date",req:1},
+            {k:"name",label:"患者姓名",type:"text",req:1,ph:"学生姓名"},
+            {k:"sex",label:"性别",type:"select",opts:["男","女"]},
+            {k:"age",label:"年龄",type:"number",step:"1"},
+            {k:"cls",label:"年级班级",type:"select",opts:CLASS_LIST,req:1},
+            {k:"parentName",label:"家长姓名",type:"text",ph:"家长姓名"},
+            {k:"phone",label:"联系电话",type:"text",ph:"家长联系电话"},
+            {k:"address",label:"现住详细地址",type:"text",ph:"现居住的详细地址"},
+            {k:"disease",label:"疾病名称",type:"text",req:1,ph:"如 流行性感冒、水痘、手足口病"},
+            {k:"pathoClass",label:"病理分类",type:"select",opts:["确诊病例","临床诊断病例","疑似病例","病原携带者"]},
+            {k:"immune",label:"相关免疫史",type:"text",ph:"如 已接种流感疫苗 / 未接种"},
+            {k:"onset",label:"发病日期",type:"date"},
+            {k:"diagTime",label:"诊断时间",type:"date"},
+            {k:"hospital",label:"报告医院/医生",type:"text",ph:"如 市儿童医院 / 王医生"},
+            {k:"sampling",label:"采样情况",type:"select",opts:["未采样","已采样"]},
+            {k:"goneDate",label:"症状消失日期",type:"date"},
+            {k:"backTime",label:"可复课日期",type:"date"},
+            {k:"measures",label:"防疫措施",type:"textarea",ph:"如 班级通风消毒、晨午检加强、密切接触者观察"},
+            {k:"suspend",label:"班级是否停课",type:"text",ph:"如 否；停课的写明停课起止时间"},
+            {k:"backDate",label:"实际复课日期",type:"date"},
+            {k:"backProof",label:"复课证明（地段保健科）",type:"select",opts:["未开具","已开具","不适用"]}
+          ],
+          cols:["reportTime","name","sex","age","cls","parentName","phone","address","disease","pathoClass","immune","onset","diagTime","hospital","sampling","goneDate","backTime","measures","suspend","backDate","backProof"] },
+        { id:"isolation", name:"班级隔离", group:"学生健康", icon:"isolation", dateKey:"isoDate",
+          summary:["cls","form","reason"],
+          filter:{key:"form",label:"按隔离形式筛选"},
+          fields:[
+            {k:"cls",label:"班级",type:"select",opts:CLASS_LIST,req:1},
+            {k:"reason",label:"原因",type:"text",req:1,ph:"如 手足口病"},
+            {k:"isoDate",label:"隔离日期",type:"text",req:1,ph:"如 2026.9.20 8:00-13:30，或 2026.9.21-9.30"},
+            {k:"form",label:"隔离形式",type:"select",opts:["校内隔离","线上教学","线上隔离"],req:1},
+            {k:"note",label:"备注",type:"text",ph:"如 1天、10天"}
+          ],
+          cols:["cls","reason","isoDate","form","note"] },
+        { id:"checkup", name:"体检与健康档案", group:"学生健康", icon:"checkup", dateKey:"date",
+          summary:["name","cls","abnormal"],
+          fields:[
+            {k:"date",label:"体检日期",type:"date",req:1},
+            {k:"name",label:"姓名",type:"text",req:1,ph:"学生姓名"},
+            {k:"cls",label:"班级",type:"select",opts:CLASS_LIST,req:1},
+            {k:"height",label:"身高（cm）",type:"number",step:"0.1"},
+            {k:"weight",label:"体重（kg）",type:"number",step:"0.1"},
+            {k:"eyeL",label:"视力（左）",type:"text",ph:"如 4.8"},
+            {k:"eyeR",label:"视力（右）",type:"text",ph:"如 4.9"},
+            {k:"teeth",label:"龋齿（颗）",type:"number",step:"1"},
+            {k:"chronic",label:"慢性病",type:"text",ph:"如 哮喘、癫痫；没有填“无”"},
+            {k:"allergy",label:"过敏源",type:"text",ph:"如 青霉素、花粉；没有填“无”"},
+            {k:"abnormal",label:"异常项",type:"text",ph:"如 视力不良、超重；无异常填“无”"},
+            {k:"told",label:"是否告知家长",type:"select",opts:["已告知","未告知","无需告知"]},
+            {k:"note",label:"备注",type:"textarea"}
+          ],
+          cols:["date","name","cls","height","weight","bmi","eyeL","eyeR","chronic","allergy","abnormal"] },
+        { id:"insurance", name:"学生医保", group:"学生健康", icon:"shield", dateKey:"date",
+          summary:["name","cls","payStatus"],
+          filter:{key:"payStatus",label:"按缴费状态筛选"},
+          fields:[
+            {k:"date",label:"登记日期",type:"date"},
+            {k:"name",label:"学生姓名",type:"text",req:1},
+            {k:"cls",label:"班级",type:"select",opts:CLASS_LIST,req:1},
+            {k:"identity",label:"参保身份",type:"select",opts:["普通学生","建档立卡户","低保对象","特困人员","残疾学生","其他"]},
+            {k:"status",label:"参保状态",type:"select",opts:["已参保","未参保","参保办理中"]},
+            {k:"payStatus",label:"缴费状态",type:"select",opts:["已缴费","未缴费","已减免","部分缴费"]},
+            {k:"note",label:"备注",type:"textarea"}
+          ],
+          cols:["name","cls","identity","status","payStatus","note"] },
+        { id:"morning", name:"晨午检记录", group:"日常检查", icon:"morning", dateKey:"date",
+          summary:["cls","checker"],
+          fields:[
+            {k:"date",label:"日期",type:"date",req:1},
+            {k:"cls",label:"班级",type:"select",opts:CLASS_LIST,req:1},
+            {k:"should",label:"应到人数",type:"number",step:"1"},
+            {k:"actual",label:"实到人数",type:"number",step:"1"},
+            {k:"sick",label:"因病缺勤",type:"number",step:"1"},
+            {k:"leave",label:"因事缺勤",type:"number",step:"1"},
+            {k:"feverN",label:"发热人数",type:"number",step:"1"},
+            {k:"abnormal",label:"异常情况",type:"text",ph:"如 1 人咳嗽，已联系班主任跟进"},
+            {k:"checker",label:"检查人",type:"text"}
+          ],
+          cols:["date","cls","should","actual","sick","feverN","abnormal","checker"] },
+        { id:"eye", name:"眼保健操检查", group:"日常检查", icon:"eye", dateKey:"date",
+          summary:["cls","problem"],
+          fields:[
+            {k:"date",label:"日期",type:"date",req:1},
+            {k:"cls",label:"班级",type:"select",opts:CLASS_LIST,req:1},
+            {k:"period",label:"检查时段",type:"select",opts:["上午","下午"]},
+            {k:"count",label:"做操人数",type:"number",step:"1"},
+            {k:"score",label:"规范评分（100 分制）",type:"number",step:"1",ph:"如 92"},
+            {k:"problem",label:"存在问题",type:"text",ph:"如 个别学生睁眼、穴位不准"},
+            {k:"checker",label:"督查人",type:"text"}
+          ],
+          cols:["date","cls","period","count","score","problem","checker"] },
+        { id:"healthedu", name:"健康宣教", group:"培训与宣教", icon:"edu", dateKey:"date",
+          summary:["topic","form"],
+          fields:[
+            {k:"date",label:"日期",type:"date",req:1},
+            {k:"topic",label:"活动主题",type:"text",req:1,ph:"如 冬季传染病预防"},
+            {k:"form",label:"形式",type:"select",opts:["专题讲座","主题班会","宣传栏 / 展板","广播","发放宣传页","其他"]},
+            {k:"target",label:"对象",type:"text",ph:"如 全校学生、四年级学生"},
+            {k:"count",label:"参与人数",type:"number",step:"1"},
+            {k:"owner",label:"主讲 / 负责人",type:"text"},
+            {k:"note",label:"备注",type:"textarea"}
+          ],
+          cols:["date","topic","form","target","count","owner"] },
+        { id:"training", name:"培训记录", group:"培训与宣教", icon:"training", dateKey:"date",
+          summary:["audience","place"],
+          filter:{key:"audience",label:"按培训对象筛选"},
+          fields:[
+            {k:"date",label:"日期",type:"date",req:1},
+            {k:"time",label:"时间",type:"time"},
+            {k:"audience",label:"培训对象",type:"select",opts:["保洁人员","教师","食堂工作人员","其他"]},
+            {k:"place",label:"地点",type:"text",ph:"如 食堂操作间、会议室"},
+            {k:"attendees",label:"参会人员",type:"text",ph:"如 全体食堂工作人员 8 人，或逐个填写"},
+            {k:"content",label:"会议内容",type:"textarea",req:1,ph:"培训 / 会议的主要内容"},
+            {k:"note",label:"备注",type:"textarea"}
+          ],
+          cols:["date","time","audience","place","attendees","content"] },
+        { id:"inventory", name:"药品库存", group:"物资", icon:"box", dateKey:"expiry",
+          summary:["name","unit"],
+          filter:{key:"restock",label:"按待补充筛选"},
+          fields:[
+            {k:"name",label:"药品名称",type:"text",req:1,ph:"如 创可贴、碘伏棉签"},
+            {k:"inQty",label:"入库数量",type:"number",step:"1"},
+            {k:"outQty",label:"出库数量",type:"number",step:"1"},
+            {k:"stock",label:"总库存",type:"number",computed:1},
+            {k:"unit",label:"单位",type:"text",ph:"盒 / 瓶 / 个"},
+            {k:"expiry",label:"有效期",type:"date",req:1},
+            {k:"restock",label:"待补充",type:"select",opts:["否","是"]},
+            {k:"note",label:"备注",type:"textarea"}
+          ],
+          cols:["name","inQty","outQty","stock","unit","expiry","expStatus","restock"] }
+      ];
+      function modById(id){for(var i=0;i<MODULES.length;i++) if(MODULES[i].id===id) return MODULES[i]; return null;}
+      function fieldOf(mod,key){for(var i=0;i<mod.fields.length;i++) if(mod.fields[i].k===key) return mod.fields[i]; return null;}
+
+      /* ================= seed demo data (示例，可一键清空) ================= */
+      function seedRec(modId,obj){obj._id=uid();obj._demo=true;return obj;}
+      var store={};
+      MODULES.forEach(function(m){store[m.id]=[];});
+      store.clinic=[
+        seedRec("clinic",{date:dOff(0),time:"09:20",grade:"三年级",cls:"2班",name:"张小雨",sex:"女",symptom:"头痛、咽痛",course:"今日头痛，昨日晚上咽痛",treat:"测体温 37.2℃，建议就医、回家休息",escort:"",note:""}),
+        seedRec("clinic",{date:dOff(0),time:"10:45",grade:"五年级",cls:"1班",name:"李子涵",sex:"男",symptom:"膝盖擦伤",course:"体育课跑步时摔倒",treat:"清创、碘伏消毒、贴创可贴",escort:"",note:"外伤：膝盖擦伤，已处理"}),
+        seedRec("clinic",{date:dOff(-1),time:"14:10",grade:"六年级",cls:"3班",name:"王思远",sex:"男",symptom:"腹痛",course:"午餐后出现腹痛",treat:"休息观察 20 分钟后缓解",escort:"",note:"近两日第二次腹痛，已建议家长带去检查"}),
+        seedRec("clinic",{date:dOff(-1),time:"15:30",grade:"一年级",cls:"1班",name:"陈一诺",sex:"女",symptom:"流鼻血",course:"课间突然流鼻血",treat:"压迫止血，已止住",escort:"",note:""}),
+        seedRec("clinic",{date:dOff(-3),time:"08:50",grade:"四年级",cls:"2班",name:"刘梓萱",sex:"女",symptom:"咳嗽明显",course:"晨间咳嗽加重",treat:"测体温正常，建议佩戴口罩",escort:"",note:""}),
+        seedRec("clinic",{date:dOff(-6),time:"11:05",grade:"五年级",cls:"2班",name:"赵天宇",sex:"男",symptom:"手指划伤",course:"美术课被剪刀划伤手指",treat:"消毒包扎",escort:"",note:"外伤：手指划伤"}),
+        seedRec("clinic",{date:dOff(-8),time:"13:40",grade:"二年级",cls:"1班",name:"周子墨",sex:"男",symptom:"脚踝扭伤",course:"下楼梯时踩空扭伤脚踝",treat:"冷敷、制动，由陪诊老师陪同前往医院拍片，无骨折",escort:"班主任 王老师",note:"外伤：脚踝扭伤，已送医"}),
+        seedRec("clinic",{date:dOff(-13),time:"09:40",grade:"六年级",cls:"1班",name:"吴佳怡",sex:"女",symptom:"头晕",course:"早读时感到头晕",treat:"测血压血糖正常，休息后缓解",escort:"",note:"家长已接回休息"})
+      ];
+      store.fever=[
+        seedRec("fever",{date:dOff(0),cls:"六年级2班",name:"张小雨",sex:"女",age:"9",absenceType:"因病缺勤",onset:dOff(0),recover:"",expectBack:dOff(2),backTime:"",reportTime:dOff(0),isFever:"是",symptom:"头痛、咽痛，体温 37.4℃",isVisit:"否",visitTime:"",hospital:"",diagnosis:"",inSchool:"否",sampling:"未采样",fluLike:"否"}),
+        seedRec("fever",{date:dOff(0),cls:"六年级2班",name:"赵小明",sex:"男",age:"9",absenceType:"因病缺勤",onset:dOff(0),recover:"",expectBack:dOff(2),backTime:"",reportTime:dOff(0),isFever:"是",symptom:"发热 38.2℃、咳嗽",isVisit:"是",visitTime:dOff(0),hospital:"区人民医院",diagnosis:"上呼吸道感染",inSchool:"否",sampling:"未采样",fluLike:"否"}),
+        seedRec("fever",{date:dOff(-1),cls:"六年级2班",name:"钱小丽",sex:"女",age:"9",absenceType:"因病缺勤",onset:dOff(-1),recover:"",expectBack:dOff(2),backTime:"",reportTime:dOff(-1),isFever:"是",symptom:"发热 38.0℃、咽痛",isVisit:"是",visitTime:dOff(-1),hospital:"区人民医院",diagnosis:"急性咽炎",inSchool:"否",sampling:"未采样",fluLike:"否"}),
+        seedRec("fever",{date:dOff(-1),cls:"六年级2班",name:"孙小强",sex:"男",age:"10",absenceType:"因病缺勤",onset:dOff(-1),recover:"",expectBack:dOff(2),backTime:"",reportTime:dOff(-1),isFever:"是",symptom:"发热 37.9℃、流涕",isVisit:"否",visitTime:"",hospital:"",diagnosis:"",inSchool:"是",sampling:"未采样",fluLike:"否"}),
+        seedRec("fever",{date:dOff(0),cls:"六年级1班",name:"周小杰",sex:"男",age:"10",absenceType:"因病缺勤",onset:dOff(0),recover:"",expectBack:dOff(3),backTime:"",reportTime:dOff(0),isFever:"是",symptom:"发热 38.8℃、咳嗽、乏力",isVisit:"是",visitTime:dOff(0),hospital:"市儿童医院",diagnosis:"流行性感冒",inSchool:"否",sampling:"已采样",fluLike:"是"}),
+        seedRec("fever",{date:dOff(0),cls:"六年级1班",name:"吴小婷",sex:"女",age:"10",absenceType:"因病缺勤",onset:dOff(0),recover:"",expectBack:dOff(3),backTime:"",reportTime:dOff(0),isFever:"是",symptom:"发热 38.5℃、咽痛",isVisit:"是",visitTime:dOff(0),hospital:"市儿童医院",diagnosis:"流行性感冒",inSchool:"否",sampling:"已采样",fluLike:"是"}),
+        seedRec("fever",{date:dOff(-1),cls:"六年级1班",name:"郑小宇",sex:"男",age:"10",absenceType:"因病缺勤",onset:dOff(-1),recover:"",expectBack:dOff(3),backTime:"",reportTime:dOff(-1),isFever:"是",symptom:"发热 39.0℃、头痛",isVisit:"是",visitTime:dOff(-1),hospital:"市儿童医院",diagnosis:"流行性感冒",inSchool:"否",sampling:"已采样",fluLike:"是"}),
+        seedRec("fever",{date:dOff(-1),cls:"六年级1班",name:"王小萌",sex:"女",age:"9",absenceType:"因病缺勤",onset:dOff(-1),recover:"",expectBack:dOff(3),backTime:"",reportTime:dOff(-1),isFever:"是",symptom:"发热 38.4℃、咳嗽",isVisit:"是",visitTime:dOff(-1),hospital:"区人民医院",diagnosis:"流行性感冒",inSchool:"是",sampling:"已采样",fluLike:"是"}),
+        seedRec("fever",{date:dOff(-2),cls:"六年级1班",name:"冯小磊",sex:"男",age:"10",absenceType:"因病缺勤",onset:dOff(-2),recover:"",expectBack:dOff(3),backTime:"",reportTime:dOff(-2),isFever:"是",symptom:"发热 38.6℃、流涕",isVisit:"是",visitTime:dOff(-2),hospital:"区人民医院",diagnosis:"流行性感冒",inSchool:"否",sampling:"已采样",fluLike:"是"}),
+        seedRec("fever",{date:dOff(-1),cls:"六年级5班",name:"孙浩然",sex:"男",age:"11",absenceType:"因病缺勤",onset:dOff(-2),recover:dOff(0)+"T08:00",backTime:"",reportTime:dOff(-1),isFever:"是",symptom:"发热 38.6℃、咳嗽",isVisit:"是",visitTime:dOff(-2),hospital:"区人民医院",diagnosis:"流行性感冒",inSchool:"否",sampling:"已采样",fluLike:"是"}),
+        seedRec("fever",{date:dOff(-2),cls:"六年级6班",name:"林小满",sex:"女",age:"8",absenceType:"因病缺勤",onset:dOff(-2),recover:dOff(0)+"T09:30",backTime:"",reportTime:dOff(-2),isFever:"是",symptom:"发热 38.1℃、咽痛",isVisit:"是",visitTime:dOff(-2),hospital:"市儿童医院",diagnosis:"疱疹性咽峡炎",inSchool:"是",sampling:"未采样",fluLike:"否"}),
+        seedRec("fever",{date:dOff(-6),cls:"六年级2班",name:"何嘉树",sex:"男",age:"12",absenceType:"因病缺勤",onset:dOff(-7),recover:dOff(-4)+"T10:00",backTime:dOff(-2),reportTime:dOff(-6),isFever:"是",symptom:"嗓子干痒、偶尔咳嗽、流涕",isVisit:"是",visitTime:dOff(-7),hospital:"天坛医院儿科",diagnosis:"急性支气管炎",inSchool:"否",sampling:"已采样",fluLike:"是"})
+      ];
+      store.vomit=[
+        seedRec("vomit",{onset:dOff(0)+"T09:10",symptom:"呕吐 2 次、腹痛",cls:"六年级3班",name:"刘小航",sex:"男",maxTemp:"37.6",curTemp:"37.1",visitTime:dOff(0)+"T10:30",diagnosis:"急性胃肠炎",hospital:"区人民医院",goneTime:dOff(0)+"T15:00"}),
+        seedRec("vomit",{onset:dOff(-1)+"T13:20",symptom:"呕吐、腹泻",cls:"六年级3班",name:"徐小蕾",sex:"女",maxTemp:"37.9",curTemp:"37.4",visitTime:dOff(-1)+"T15:00",diagnosis:"急性胃肠炎",hospital:"区人民医院"}),
+        seedRec("vomit",{onset:dOff(-2)+"T08:40",symptom:"呕吐 1 次、恶心",cls:"六年级3班",name:"高小峰",sex:"男",maxTemp:"37.2",curTemp:"36.8",visitTime:"",diagnosis:"",hospital:"",goneTime:dOff(-1)+"T09:00"}),
+        seedRec("vomit",{onset:dOff(0)+"T10:05",symptom:"呕吐、头晕",cls:"六年级4班",name:"宋小朵",sex:"女",maxTemp:"37.4",curTemp:"37.0",visitTime:"",diagnosis:"",hospital:""}),
+        seedRec("vomit",{onset:dOff(-1)+"T09:30",symptom:"呕吐 1 次",cls:"六年级4班",name:"唐小舟",sex:"男",maxTemp:"36.9",curTemp:"36.7",visitTime:"",diagnosis:"",hospital:""}),
+        seedRec("vomit",{onset:dOff(-6)+"T11:15",symptom:"呕吐、腹痛",cls:"六年级3班",name:"贺小川",sex:"男",maxTemp:"37.8",curTemp:"37.3",visitTime:dOff(-6)+"T13:00",diagnosis:"消化不良",hospital:"社区卫生服务中心",goneTime:dOff(-5)+"T11:00"})
+      ];
+      store.infectious=[
+        seedRec("infectious",{reportTime:dOff(-1),name:"孙浩然",sex:"男",age:"11",cls:"六年级5班",parentName:"孙建国",phone:"138****5621",address:"幸福路 12 号 3 栋 502 室",disease:"流行性感冒",pathoClass:"确诊病例",immune:"已接种流感疫苗",onset:dOff(-2),diagTime:dOff(-2),hospital:"区人民医院 / 李医生",sampling:"已采样",goneDate:"",backTime:dOff(3),measures:"班级通风消毒，晨午检加强，同班学生健康观察",suspend:"否",backDate:"",backProof:"未开具"}),
+        seedRec("infectious",{reportTime:dOff(-2),name:"林小满",sex:"女",age:"8",cls:"六年级6班",parentName:"林晓",phone:"136****8842",address:"文昌街 45 号 1 栋 201 室",disease:"手足口病",pathoClass:"确诊病例",immune:"已接种 EV71 疫苗",onset:dOff(-3),diagTime:dOff(-3),hospital:"市儿童医院 / 王医生",sampling:"已采样",goneDate:"",backTime:dOff(7),measures:"班级停课，教室全面消毒，密切接触者居家观察",suspend:"是，班级已停课，复课时间待疾控评估",backDate:"",backProof:"未开具"}),
+        seedRec("infectious",{reportTime:dOff(-8),name:"何嘉树",sex:"男",age:"12",cls:"六年级2班",parentName:"何强",phone:"139****3307",address:"中山路 8 号 5 栋 903 室",disease:"水痘",pathoClass:"临床诊断病例",immune:"已接种水痘疫苗 1 剂",onset:dOff(-9),diagTime:dOff(-9),hospital:"社区卫生服务中心 / 赵医生",sampling:"未采样",goneDate:dOff(-3),backTime:dOff(-2),measures:"班级通风消毒，晨午检加强",suspend:"否",backDate:dOff(-2),backProof:"已开具"})
+      ];
+      store.isolation=[
+        seedRec("isolation",{cls:"六年级6班",reason:"手足口病",isoDate:"2026.9.20 8:00-13:30",form:"校内隔离",note:"1天"}),
+        seedRec("isolation",{cls:"六年级6班",reason:"手足口病",isoDate:"2026.9.21-9.30",form:"线上教学",note:"10天"}),
+        seedRec("isolation",{cls:"六年级1班",reason:"流行性感冒",isoDate:"2026.11.28-12.2",form:"线上教学",note:"5天"}),
+        seedRec("isolation",{cls:"六年级2班",reason:"发热留观",isoDate:"2026.11.30 8:30-11:00",form:"校内隔离",note:"半天"})
+      ];
+      store.checkup=[
+        seedRec("checkup",{date:dOff(-20),name:"张小雨",cls:"六年级2班",height:"138.5",weight:"34.2",eyeL:"4.8",eyeR:"4.9",teeth:"1",chronic:"无",allergy:"花粉",abnormal:"视力不良",told:"已告知",note:"建议复查视力"}),
+        seedRec("checkup",{date:dOff(-20),name:"李子涵",cls:"六年级1班",height:"152.0",weight:"48.6",eyeL:"5.0",eyeR:"5.0",teeth:"0",chronic:"无",allergy:"无",abnormal:"超重",told:"已告知",note:"已发饮食运动建议"}),
+        seedRec("checkup",{date:dOff(-21),name:"王思远",cls:"六年级3班",height:"160.2",weight:"50.1",eyeL:"4.6",eyeR:"4.7",teeth:"0",chronic:"哮喘",allergy:"青霉素",abnormal:"视力不良",told:"已告知",note:"已配镜，建议复查；哮喘随身带药已登记"}),
+        seedRec("checkup",{date:dOff(-21),name:"陈一诺",cls:"六年级4班",height:"122.4",weight:"23.0",eyeL:"5.0",eyeR:"5.0",teeth:"2",chronic:"无",allergy:"无",abnormal:"龋齿",told:"已告知",note:"建议口腔科治疗"})
+      ];
+      store.insurance=[
+        seedRec("insurance",{date:dOff(-10),name:"张小雨",cls:"六年级2班",identity:"普通学生",status:"已参保",payStatus:"已缴费",note:""}),
+        seedRec("insurance",{date:dOff(-10),name:"王思远",cls:"六年级3班",identity:"建档立卡户",status:"已参保",payStatus:"已减免",note:"按政策减免个人缴费部分"}),
+        seedRec("insurance",{date:dOff(-6),name:"周子墨",cls:"六年级4班",identity:"普通学生",status:"参保办理中",payStatus:"未缴费",note:"家长已提交材料，待审核"})
+      ];
+      store.morning=[
+        seedRec("morning",{date:dOff(0),cls:"六年级2班",should:"42",actual:"41",sick:"1",leave:"0",feverN:"1",abnormal:"1 人低热，已转医务室留观",checker:"班主任 张老师"}),
+        seedRec("morning",{date:dOff(0),cls:"六年级5班",should:"40",actual:"39",sick:"1",leave:"0",feverN:"0",abnormal:"流感隔离中 1 人",checker:"班主任 李老师"}),
+        seedRec("morning",{date:dOff(-1),cls:"六年级6班",should:"38",actual:"37",sick:"1",leave:"0",feverN:"1",abnormal:"1 人发热离校就医",checker:"班主任 王老师"}),
+        seedRec("morning",{date:dOff(-1),cls:"六年级2班",should:"42",actual:"42",sick:"0",leave:"0",feverN:"0",abnormal:"无",checker:"班主任 张老师"}),
+        seedRec("morning",{date:dOff(-2),cls:"六年级1班",should:"41",actual:"40",sick:"0",leave:"1",feverN:"0",abnormal:"无",checker:"班主任 赵老师"})
+      ];
+      store.eye=[
+        seedRec("eye",{date:dOff(0),cls:"六年级2班",period:"上午",count:"41",score:"92",problem:"个别学生穴位不准",checker:"值周教师"}),
+        seedRec("eye",{date:dOff(-1),cls:"六年级1班",period:"下午",count:"39",score:"88",problem:"少数学生睁眼、动作不齐",checker:"值周教师"}),
+        seedRec("eye",{date:dOff(-2),cls:"六年级6班",period:"上午",count:"37",score:"95",problem:"无",checker:"值周教师"})
+      ];
+      store.healthedu=[
+        seedRec("healthedu",{date:dOff(-4),topic:"冬季传染病预防",form:"主题班会",target:"全校学生",count:"860",owner:"校医",note:"配合宣传栏同步宣传"}),
+        seedRec("healthedu",{date:dOff(-11),topic:"爱护眼睛，预防近视",form:"专题讲座",target:"四年级学生",count:"168",owner:"校医",note:""}),
+        seedRec("healthedu",{date:dOff(-18),topic:"正确洗手七步法",form:"宣传栏 / 展板",target:"全校学生",count:"",owner:"校医",note:"展板设在教学楼大厅"})
+      ];
+      store.training=[
+        seedRec("training",{date:dOff(-3),time:"14:00",audience:"食堂工作人员",place:"食堂操作间",attendees:"全体食堂工作人员 8 人",content:"食品留样与餐具消毒规范：留样量不少于 125g、冷藏保存 48 小时；餐具消毒流程现场演示，考核全部合格",note:""}),
+        seedRec("training",{date:dOff(-7),time:"09:30",audience:"保洁人员",place:"医务室",attendees:"全体保洁人员 6 人",content:"含氯消毒液配比与使用：不同区域的浓度要求、作用时间，现场演示配比",note:""}),
+        seedRec("training",{date:dOff(-14),time:"16:00",audience:"教师",place:"多功能教室",attendees:"全体教师 45 人",content:"学生突发伤害的现场处理：止血包扎、扭伤冷敷固定、海姆立克急救法演示与练习",note:""})
+      ];
+      store.inventory=[
+        seedRec("inventory",{name:"创可贴",inQty:"10",outQty:"4",unit:"盒",expiry:dOff(210),restock:"否",note:"100 片/盒"}),
+        seedRec("inventory",{name:"碘伏棉签",inQty:"5",outQty:"2",unit:"盒",expiry:dOff(24),restock:"是",note:"50 支/盒，下月采购一并补充"}),
+        seedRec("inventory",{name:"布洛芬混悬液",inQty:"2",outQty:"0",unit:"瓶",expiry:dOff(150),restock:"否",note:"100ml/瓶，凭医嘱使用"}),
+        seedRec("inventory",{name:"75% 酒精",inQty:"6",outQty:"2",unit:"瓶",expiry:dOff(-3),restock:"否",note:"500ml/瓶，已过期，待按规定处理"}),
+        seedRec("inventory",{name:"电子体温计",inQty:"5",outQty:"0",unit:"支",expiry:dOff(700),restock:"否",note:"每月校准检查"}),
+        seedRec("inventory",{name:"医用纱布块",inQty:"15",outQty:"3",unit:"包",expiry:dOff(320),restock:"否",note:"10 片/包"}),
+        seedRec("inventory",{name:"葡萄糖粉剂",inQty:"2",outQty:"1",unit:"盒",expiry:dOff(45),restock:"是",note:"20g×10 袋/盒"})
+      ];
+</script>
+    <script>
+      "use strict";
+      /* ================= state ================= */
+      var currentView="dashboard";
+      var searchText="", filterVal="";
+      var weekSel=0; /* 接诊每周汇总：0 本周（每周五 15:30 汇总），-1 上周 */
+      var selMap={}, selFor=""; /* 表格多选删除：当前模块勾选中的记录 id */
+      var root=document.getElementById("viewRoot");
+
+      /* ================= 本地自动保存（浏览器 localStorage） =================
+         每次新增 / 编辑 / 删除后，render() 都会调用 saveLocal() 把全部数据存到这台电脑的浏览器里；
+         下次打开先读本地存档，只有本地还没有数据时才用上面的示例记录。
+         存取失败（如浏览器禁用了本地存储）时静默跳过，页面照常使用，导出 / 导入备份不受影响。 */
+      /* 旧版聚集“已结案”记录（签名式），仅用于把老数据迁移成下面的 outbreaks，迁移后不再使用。 */
+      var closedCases={fever:{},vomit:{}};
+      /* “一起疫情”记录（发热 / 呕吐）：按规范化班级名存
+         {start 疫情起始日（第一例的发生日期）, manual 是否手动标红, closed 是否已结案,
+          closedDate 结案日期, end 结案时纳入这起疫情的最后一例日期, kind 结案时是聚集疫情还是预警}。
+         疫情从 start 起、到点「已结案」为止，期间该班病例都算同一起；结案后的新病例不自动算入，
+         除非重新达到聚集标准或再次手动标红。随自动保存和备份一起存。 */
+      var outbreaks={fever:{},vomit:{}};
+      var LS_KEY="xiaoyi-work-system-v1";
+      function saveLocal(){
+        try{ localStorage.setItem(LS_KEY,JSON.stringify({app:"校医工作系统",savedAt:new Date().toISOString(),store:store,closedCases:closedCases,outbreaks:outbreaks})); }catch(e){}
+      }
+      function loadLocal(){
+        try{
+          var raw=localStorage.getItem(LS_KEY);
+          if(!raw) return;
+          var data=JSON.parse(raw);
+          if(!data||!data.store) return;
+          MODULES.forEach(function(m){
+            if(Array.isArray(data.store[m.id])){
+              store[m.id]=data.store[m.id].map(function(r){ if(!r._id) r._id=uid(); return r; });
+            }
+          });
+          if(data.closedCases){ ["fever","vomit"].forEach(function(k){ if(data.closedCases[k]&&typeof data.closedCases[k]==="object") closedCases[k]=data.closedCases[k]; }); }
+          if(data.outbreaks){ ["fever","vomit"].forEach(function(k){ if(data.outbreaks[k]&&typeof data.outbreaks[k]==="object"){ var oo={}; Object.keys(data.outbreaks[k]).forEach(function(c){ oo[normCls(c)]=data.outbreaks[k][c]; }); outbreaks[k]=oo; } }); }
+          /* 已保存的旧数据里同一个班可能有不同写法，加载时统一规范化，避免同一个班被拆成两块 */
+          MODULES.forEach(function(m){ store[m.id].forEach(function(r){ if(typeof r.cls==="string") r.cls=normCls(r.cls); }); });
+        }catch(e){}
+      }
+      loadLocal();
+
+      /* ================= computed values ================= */
+      function stockOf(rec){var i=parseFloat(rec.inQty)||0,o=parseFloat(rec.outQty)||0;return i-o;}
+      /* 门诊外伤判定：备注（外伤）填“1”即为外伤（含全角“１”、前后空格，导入表格时数字 1 也算）；
+         兼容旧写法：备注里写了“外伤”两个字的也算外伤。治疗含就医 / 送医 / 医院即为外伤前往就医。
+         判定每次渲染时现算，所以已保存的旧数据重新打开就会按新规则重新判定。 */
+      function noteIsOne(v){
+        if(typeof v==="number") return v===1;
+        if(v===null||v===undefined||v==="") return false;
+        var s=String(v).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);});
+        var t=s.trim();
+        return t==="1"||/^1\.0+$/.test(t);
+      }
+      function isTrauma(rec){ if(!rec) return false; return noteIsOne(rec.note)||String(rec.note||"").indexOf("外伤")>=0; }
+      function traumaToHosp(rec){return isTrauma(rec)&&/就医|送医|医院/.test(String(rec.treat||""));}
+      function expStatus(rec){
+        var n=daysUntil(rec.expiry);
+        if(n===null) return {txt:"—",cls:"plain"};
+        if(n<0) return {txt:"已过期 "+Math.abs(n)+" 天",cls:"red"};
+        if(n<=90) return {txt:n+" 天后到期",cls:"amber"};
+        return {txt:"正常",cls:"ok"};
+      }
+      function bmiOf(rec){
+        var h=parseFloat(rec.height), w=parseFloat(rec.weight);
+        if(!h||!w) return "";
+        var m=h/100, v=w/(m*m);
+        return v.toFixed(1);
+      }
+      /* ---- 发热聚集判定：同一班级、任意连续 3 天内统计发热例数；5 例及以上为聚集疫情（标红），4 例预警（标黄红提示） ---- */
+      function parseD(s){ if(!s) return null; var str=String(s); var d=new Date(str.length>10?str:str+"T00:00:00"); return isNaN(d.getTime())?null:d; }
+      function feverDateOf(r){ return String(r.onset||r.date||"").slice(0,10); }
+      /* 聚集说明里的日期写法：2026.11.8；同年内的结束日期简写成 11.13 */
+      function fmtDotDate(s){ var p=String(s||"").slice(0,10).split("-"); if(p.length!==3) return String(s||""); return Number(p[0])+"."+Number(p[1])+"."+Number(p[2]); }
+      function fmtDotShort(s,ref){ var p=String(s||"").slice(0,10).split("-"), q=String(ref||"").slice(0,10).split("-"); if(p.length!==3) return String(s||""); if(q.length===3&&p[0]===q[0]) return Number(p[1])+"."+Number(p[2]); return fmtDotDate(s); }
+      /* ---- 返校时间自动计算：发热 = 痊愈时间后 48 小时；呕吐（急性胃肠炎）= 症状完全消失后 72 小时（3 天） ---- */
+      function addHours(s,hours){
+        if(!s) return "";
+        var str=String(s), d=new Date(str.length>10?str:str+"T00:00:00");
+        if(isNaN(d.getTime())) return "";
+        d.setHours(d.getHours()+hours);
+        return isoOf(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+      }
+      function feverCanBack(r){ return r.recover?addHours(r.recover,48):""; }
+      function vomitCanBack(r){ return r.goneTime?addHours(r.goneTime,72):""; }
+      function isFeverCase(r){ return r.isFever!=="否"; }
+      /* 任意连续 3 天窗口内的最大例数和窗口起始日 */
+      function winStat(arr,dateOf){
+        var max=0,start="";
+        arr.forEach(function(r){
+          var d0s=dateOf(r); if(!d0s) return; var d0=parseD(d0s); if(!d0) return;
+          var c=0;
+          arr.forEach(function(o){ var ds=dateOf(o); if(!ds) return; var d=parseD(ds); if(d&&d>=d0&&Math.round((d-d0)/86400000)<=2) c++; });
+          if(c>max){ max=c; start=d0s; }
+        });
+        return {max:max,start:start};
+      }
+      /* ---- 聚集 / 疫情判定（发热、呕吐共用）：按规范化班级名分组，同一个班永远只有一组 ----
+         一起疫情 = 从第一例（起始日）起、到点「已结案」为止，该班这段时间的全部病例，不受 3 天窗口限制。
+         疫情来源有两种：自动（3 天窗口达到聚集线，起始日 = 触发窗口的最早一例）或手动标红（outbreaks 里存了起始日）。
+         已结案的疫情段 [start, end] 内的病例不再标红；结案之后的病例单独重新判定（再达标 = 新疫情，也可手动标红）。
+         统计数字（总例数、3 天最多例数）始终按全班全部病例算，不受疫情起止影响。 */
+      function clusterCompute(modId){
+        var isFever=modId==="fever";
+        var redN=isFever?5:3, amberN=isFever?4:2;
+        var dateOf=isFever?feverDateOf:vomitDayOf;
+        var byId={}, byClass=[], byCls={}, groups={};
+        store[modId].forEach(function(r){
+          if(isFever&&!isFeverCase(r)) return;
+          var cls=normCls(r.cls); if(!cls) return;
+          if(!groups[cls]) groups[cls]=[];
+          groups[cls].push(r);
+        });
+        Object.keys(groups).forEach(function(cls){
+          var arr=groups[cls].slice().sort(function(a,b){ var x=dateOf(a),y=dateOf(b); return x<y?-1:(x>y?1:0); });
+          var all=winStat(arr,dateOf);
+          var O=outbreaks[modId][cls];
+          var closedSeg=null, eligible=arr;
+          if(O&&O.closed){
+            var segEnd=O.end||"";
+            if(!segEnd){ arr.forEach(function(r){ var d=dateOf(r); if(d&&d>segEnd) segEnd=d; }); }
+            closedSeg={start:O.start||"",end:segEnd,closedDate:O.closedDate||"",manual:!!O.manual,isEp:O.kind!=="amber"};
+            /* 结案后只看结案段最后一例之后的新病例：段内和段之前的历史病例都不再参与聚集判定，
+               不会因为 3 天窗口被重新判成新的聚集；只有段之后的新病例重新达标才再提示 */
+            eligible=arr.filter(function(r){ var d=dateOf(r); return d&&d>segEnd; });
+          }
+          var es=winStat(eligible,dateOf);
+          var episode=null;
+          if(O&&!O.closed) episode={start:O.start||"",manual:!!O.manual,auto:false};
+          else if(es.max>=redN) episode={start:es.start,manual:false,auto:true};
+          var epRows=episode?arr.filter(function(r){ var d=dateOf(r); return d&&episode.start&&d>=episode.start; }):[];
+          var segRows=closedSeg?arr.filter(function(r){ var d=dateOf(r); return d&&d>=closedSeg.start&&d<=closedSeg.end; }):[];
+          var level=episode?"red":(es.max===amberN?"amber":"");
+          var entry={cls:cls,total:arr.length,max3:all.max,bestStart:all.start,eMax:es.max,eBestStart:es.start,level:level,
+            episode:episode,epCount:epRows.length,epFirst:epRows.length?dateOf(epRows[0]):"",epLast:epRows.length?dateOf(epRows[epRows.length-1]):"",
+            closedSeg:closedSeg,segCount:segRows.length,eligibleCount:eligible.length,
+            closed:!!closedSeg&&!episode,closedDate:closedSeg?closedSeg.closedDate:""};
+          byClass.push(entry); byCls[cls]=entry;
+          if(episode) epRows.forEach(function(r){ byId[r._id]="red"; });
+          /* 预警窗口标黄：只标结案段之后的新病例（用结案后剩余病例算窗口）；已有进行中的疫情时不再另外标黄 */
+          (episode?[]:eligible).forEach(function(r){
+            if(byId[r._id]) return;
+            var d0s=dateOf(r); if(!d0s) return; var d0=parseD(d0s); if(!d0) return;
+            var ids=[];
+            eligible.forEach(function(o){ var ds=dateOf(o); if(!ds) return; var d=parseD(ds); if(d&&d>=d0&&Math.round((d-d0)/86400000)<=2) ids.push(o._id); });
+            if(ids.length>=amberN&&ids.length<redN) ids.forEach(function(id){ if(!byId[id]) byId[id]="amber"; });
+          });
+        });
+        byClass.sort(function(a,b){
+          var rank=function(x){return x.episode?0:(x.level==="amber"?1:(x.closedSeg?2:3));};
+          if(rank(a)!==rank(b)) return rank(a)-rank(b);
+          return b.max3-a.max3||b.total-a.total;
+        });
+        var alerts=byClass.filter(function(x){return x.level!==""||x.closedSeg;});
+        return {byId:byId,byClass:byClass,byCls:byCls,alerts:alerts};
+      }
+      function feverClusterInfo(){ return clusterCompute("fever"); }
+      /* 疫情操作按钮（监测面板卡片、按班汇总表、发热 / 呕吐表格班块共用），按该班当前状态给出 */
+      function epActionBtns(modId,e){
+        if(!e) return "";
+        var h="";
+        if(e.episode){
+          if(e.episode.manual) h+='<button class="btn small" data-ep-cancel="'+modId+'" data-cls="'+esc(e.cls)+'">取消标红</button> ';
+          h+='<button class="btn small" data-ep-adjust="'+modId+'" data-cls="'+esc(e.cls)+'">调整起始日期</button> ';
+          h+='<button class="btn small" data-ep-close="'+modId+'" data-cls="'+esc(e.cls)+'">已结案</button>';
+        }else if(e.closedSeg){
+          h+='<button class="btn small" data-ep-reopen="'+modId+'" data-cls="'+esc(e.cls)+'">撤销结案</button> ';
+          if(e.eligibleCount>0) h+='<button class="btn small" data-ep-mark="'+modId+'" data-cls="'+esc(e.cls)+'">标红为疫情</button>';
+        }else{
+          h+='<button class="btn small" data-ep-mark="'+modId+'" data-cls="'+esc(e.cls)+'">标红为疫情</button> ';
+          if(e.level==="amber") h+='<button class="btn small" data-ep-close="'+modId+'" data-cls="'+esc(e.cls)+'">已结案</button>';
+        }
+        return h.replace(/ $/,"");
+      }
+      /* 旧版 closedCases（签名式已结案）迁移成 outbreaks 疫情记录：只迁还没有疫情记录的班级，结案段最后一例按现有病例推算 */
+      function migrateClosedCases(){
+        ["fever","vomit"].forEach(function(mid){
+          var cc=closedCases[mid]||{};
+          var dateOf=mid==="fever"?feverDateOf:vomitDayOf;
+          Object.keys(cc).forEach(function(rawCls){
+            var cls=normCls(rawCls), c=cc[rawCls];
+            if(!c||outbreaks[mid][cls]) return;
+            var end="";
+            store[mid].forEach(function(r){
+              if(normCls(r.cls)!==cls) return;
+              var d=dateOf(r);
+              if(d&&(!c.bestStart||d>=c.bestStart)&&d>end) end=d;
+            });
+            outbreaks[mid][cls]={start:c.bestStart||"",manual:false,closed:true,closedDate:c.date||"",end:end||c.bestStart||"",kind:"red"};
+          });
+        });
+      }
+      function feverByClassHtml(info){
+        var h='<section class="panel"><h2>按班级划分 · 聚集发热监测</h2>'
+          +'<p class="panel-note">规则（属地疾控文件）：同一班级任意连续 3 天内发热 5 例即为聚集发热疫情（标红），4 例预警（标黄）。达到聚集后，从这起疫情的第一例起、到点「已结案」为止，这个班的病例都算同一起疫情，整块标红，不再受 3 天窗口限制。没达到自动标准、但病例前后连着属于同一起疫情时，点班块开头或下表里的「标红为疫情」，选好起始日期就能手动整块标红。发热病例 = 最高体温曾 ≥37.3℃；流感样病例 = 腋温 ≥38℃ 且伴咳嗽或咽痛之一。发病日期按“发生时间（症状首次出现）”算，没填时按记录日期算；“是否发热”为“否”的不计入。另监测：同班 2 天 ≥10 例、同班单日新增 ≥5 例、同班现症发热达全班 30%、全校流感样病例 7 天 ≥10 例，达到即在下方红色提示。结案：最后一例发热病例出现后，连续 4 天无新发病例。</p>';
+        var openN=info.byClass.filter(function(x){return x.episode||x.level==="amber";}).length;
+        if(openN) h+='<div style="margin:0 0 12px"><button class="btn small" data-ep-closeall="fever">全部标为已结案（'+openN+' 个班正在提示）</button></div>';
+        if(info.alerts.length===0){
+          h+='<div class="empty">目前没有班级达到 4 例预警线，也没有已结案的疫情。下面按班级列出各班发热情况，要手动标红某个班，点该行右边的「标红为疫情」：</div>';
+        }else{
+          h+='<div class="cluster-list">';
+          info.alerts.forEach(function(a){
+            var btns=epActionBtns("fever",a);
+            if(a.episode&&!a.episode.manual) h+='<div class="cluster-item level-red"><div class="c-main"><b>已达到聚集发热疫情：'+esc(a.cls)+'</b><div class="c-sub">这起疫情自 '+esc(fmtDate(a.epFirst))+' 起，至 '+esc(fmtDate(a.epLast))+' 共 '+a.epCount+' 例（3 天内最多 '+a.max3+' 例）。从第一例到结案为止都算同一起疫情，下方该班这一段已整块标红，日期格合并写明时段。请按聚集疫情流程处置：上报、加强消毒与晨午检，必要时考虑班级隔离。采样提示：每起聚集疫情一般至少采集 10 份口咽 / 鼻咽拭子标本，病例不足 10 例的全部采样。点「已结案」后停止标红，之后的新病例不再自动算入，除非重新达到聚集标准或你手动标红。</div></div><span class="pill red">'+a.epCount+' 例</span>'+btns+'</div>';
+            else if(a.episode) h+='<div class="cluster-item level-red"><div class="c-main"><b>疫情（已手动标红）：'+esc(a.cls)+'</b><div class="c-sub">自 '+esc(fmtDate(a.epFirst))+' 起，至 '+esc(fmtDate(a.epLast))+' 共 '+a.epCount+' 例，按你标的算同一起疫情，不受 3 天窗口限制，下方整块标红。点「已结案」结束这起疫情；点「取消标红」撤掉这次标红；起始日期不对可以点「调整起始日期」改。</div></div><span class="pill red">'+a.epCount+' 例</span>'+btns+'</div>';
+            else if(a.level==="amber") h+='<div class="cluster-item level-amber"><div class="c-main"><b>预警：'+esc(a.cls)+' 已有 4 例，接近聚集线</b><div class="c-sub">自 '+esc(fmtDate(a.eBestStart))+' 起 3 天内共 4 例发热，再多 1 例即达到 5 例聚集疫情。下方这几条已标黄提示。若这些病例其实是连着的一起疫情，点「标红为疫情」可从第一例起整块标红。'+(a.closedSeg?("（上一疫情已于 "+esc(fmtDate(a.closedSeg.closedDate))+" 结案，这是结案后的新病例。）"):"")+'</div></div><span class="pill amber">4 例 / 3 天</span>'+btns+'</div>';
+            else if(a.closedSeg) h+='<div class="cluster-item level-closed"><div class="c-main"><b>'+(a.closedSeg.isEp?"聚集发热疫情":"发热预警")+"："+esc(a.cls)+'（已结案）</b><div class="c-sub">这起疫情自 '+esc(fmtDate(a.closedSeg.start))+' 起共 '+a.segCount+' 例，已于 '+esc(fmtDate(a.closedSeg.closedDate))+' 结案，不再标红 / 标黄提示，下方表格该班恢复黑字；统计数字保留不变。'+(a.eligibleCount?("结案之后又有 "+a.eligibleCount+" 例新病例，未算入这起疫情；如属新的一起，点「标红为疫情」。"):"")+'</div></div>'+btns+'</div>';
+          });
+          h+="</div>";
+        }
+        h+=policyAlertsHtml(feverPolicyInfo());
+        if(info.byClass.length){
+          h+='<table class="sum-table" style="margin-top:14px"><thead><tr><th>班级</th><th>全班人数</th><th>30% 线</th><th>发热总例数</th><th>3 天内最多例数</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+          info.byClass.forEach(function(a){
+            var st=a.episode?'<span class="pill red">'+(a.episode.manual?"疫情（手动标红）":"聚集疫情")+"</span>":(a.level==="amber"?'<span class="pill amber">预警（4 例）</span>':(a.closedSeg?'<span class="pill plain">已结案</span>':'<span class="pill plain">正常</span>'));
+            var sz=classSizeOf(a.cls);
+            h+="<tr><td>"+esc(a.cls)+"</td><td>"+(sz||"—")+"</td><td>"+(sz?thresh30(sz)+" 人":"—")+"</td><td>"+a.total+"</td><td>"+a.max3+"</td><td>"+st+"</td><td>"+epActionBtns("fever",a)+"</td></tr>";
+          });
+          h+="</tbody></table>";
+        }
+        h+="</section>";
+        return h;
+      }
+      /* ---- 呕吐聚集判定与发热共用 clusterCompute：同一班级、任意连续 3 天内 3 例即聚集疫情（标红），2 例预警（标黄）；3 天按症状开始时间算 ---- */
+      function vomitDayOf(r){ return String(r.onset||"").slice(0,10); }
+      function vomitClusterInfo(){ return clusterCompute("vomit"); }
+      function vomitByClassHtml(info){
+        var h='<section class="panel"><h2>按班级划分 · 聚集呕吐监测</h2>'
+          +'<p class="panel-note">规则（属地疾控文件）：急性胃肠炎疑似病例 = 24 小时内排便 ≥3 次且性状改变，和 / 或呕吐 ≥1 次。同一班级任意连续 3 天内 3 例即为聚集性疫情（标红），2 例预警（标黄）。达到聚集后，从这起疫情的第一例起、到点「已结案」为止，这个班的病例都算同一起疫情，整段标红，不再受 3 天窗口限制；没达到自动标准、但病例前后连着属于同一起疫情时，点该班右边的「标红为疫情」就能手动标红。另监测：同班单日新增 ≥5 例、或单日达全班 30%（均为班级停课标准，停课 3 天）、全校 7 天 ≥20 例（暴发疫情），达到即在下方红色提示。3 天按“症状开始时间”算。患者隔离至症状消失后 3 天（72 小时）复课；结案：自最后一例病例隔离起，诺如最长潜伏期 3 天内无新发病例。</p>';
+        var openN=info.byClass.filter(function(x){return x.episode||x.level==="amber";}).length;
+        if(openN) h+='<div style="margin:0 0 12px"><button class="btn small" data-ep-closeall="vomit">全部标为已结案（'+openN+' 个班正在提示）</button></div>';
+        if(info.alerts.length===0){
+          h+='<div class="empty">目前没有班级达到 2 例预警线，也没有已结案的疫情。下面按班级列出各班呕吐情况，要手动标红某个班，点该行右边的「标红为疫情」：</div>';
+        }else{
+          h+='<div class="cluster-list">';
+          info.alerts.forEach(function(a){
+            var btns=epActionBtns("vomit",a);
+            if(a.episode&&!a.episode.manual) h+='<div class="cluster-item level-red"><div class="c-main"><b>已达到聚集疫情：'+esc(a.cls)+'</b><div class="c-sub">这起疫情自 '+esc(fmtDate(a.epFirst))+' 起，至 '+esc(fmtDate(a.epLast))+' 共 '+a.epCount+' 例（3 天内最多 '+a.max3+' 例）。从第一例到结案为止都算同一起疫情，下方该班这一段已标红。请按聚集疫情流程处置：上报、排查饮食与饮水、加强消毒。呕吐物按诺如流程规范处置，发病学生单独隔离，通知家长带其就医或回家休息。点「已结案」后停止标红，之后的新病例不再自动算入，除非重新达到聚集标准或你手动标红。</div></div><span class="pill red">'+a.epCount+' 例</span>'+btns+'</div>';
+            else if(a.episode) h+='<div class="cluster-item level-red"><div class="c-main"><b>疫情（已手动标红）：'+esc(a.cls)+'</b><div class="c-sub">自 '+esc(fmtDate(a.epFirst))+' 起，至 '+esc(fmtDate(a.epLast))+' 共 '+a.epCount+' 例，按你标的算同一起疫情，不受 3 天窗口限制，下方已标红。点「已结案」结束这起疫情；点「取消标红」撤掉这次标红；起始日期不对可以点「调整起始日期」改。</div></div><span class="pill red">'+a.epCount+' 例</span>'+btns+'</div>';
+            else if(a.level==="amber") h+='<div class="cluster-item level-amber"><div class="c-main"><b>预警：'+esc(a.cls)+' 已有 2 例，接近聚集线</b><div class="c-sub">自 '+esc(fmtDate(a.eBestStart))+' 起 3 天内共 2 例呕吐，再多 1 例即达到 3 例聚集疫情。下方这几条已标黄提示。若这些病例其实是连着的一起疫情，点「标红为疫情」可从第一例起整段标红。'+(a.closedSeg?("（上一疫情已于 "+esc(fmtDate(a.closedSeg.closedDate))+" 结案，这是结案后的新病例。）"):"")+'</div></div><span class="pill amber">2 例 / 3 天</span>'+btns+'</div>';
+            else if(a.closedSeg) h+='<div class="cluster-item level-closed"><div class="c-main"><b>'+(a.closedSeg.isEp?"聚集呕吐疫情":"呕吐预警")+"："+esc(a.cls)+'（已结案）</b><div class="c-sub">这起疫情自 '+esc(fmtDate(a.closedSeg.start))+' 起共 '+a.segCount+' 例，已于 '+esc(fmtDate(a.closedSeg.closedDate))+' 结案，不再标红 / 标黄提示，下方表格该班恢复黑字；统计数字保留不变。'+(a.eligibleCount?("结案之后又有 "+a.eligibleCount+" 例新病例，未算入这起疫情；如属新的一起，点「标红为疫情」。"):"")+'</div></div>'+btns+'</div>';
+          });
+          h+="</div>";
+        }
+        h+=policyAlertsHtml(vomitPolicyInfo());
+        if(info.byClass.length){
+          h+='<table class="sum-table" style="margin-top:14px"><thead><tr><th>班级</th><th>全班人数</th><th>30% 线</th><th>呕吐总例数</th><th>3 天内最多例数</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+          info.byClass.forEach(function(a){
+            var st=a.episode?'<span class="pill red">'+(a.episode.manual?"疫情（手动标红）":"聚集疫情")+"</span>":(a.level==="amber"?'<span class="pill amber">预警（2 例）</span>':(a.closedSeg?'<span class="pill plain">已结案</span>':'<span class="pill plain">正常</span>'));
+            var sz=classSizeOf(a.cls);
+            h+="<tr><td>"+esc(a.cls)+"</td><td>"+(sz||"—")+"</td><td>"+(sz?thresh30(sz)+" 人":"—")+"</td><td>"+a.total+"</td><td>"+a.max3+"</td><td>"+st+"</td><td>"+epActionBtns("vomit",a)+"</td></tr>";
+          });
+          h+="</tbody></table>";
+        }
+        h+="</section>";
+        return h;
+      }
+      /* ---- 政策监测（属地疾控《学校传染病聚集疫情报告及处置》2026-9） ---- */
+      function winMax(recs,dayFn,spanDays){
+        var days=recs.map(dayFn).filter(function(x){return !!x;}).sort();
+        var max=0,start="";
+        days.forEach(function(d0s){
+          var d0=parseD(d0s); if(!d0) return;
+          var c=0;
+          days.forEach(function(ds){ var d=parseD(ds); if(d&&d>=d0&&Math.round((d-d0)/86400000)<=spanDays-1) c++; });
+          if(c>max){ max=c; start=d0s; }
+        });
+        return {max:max,start:start};
+      }
+      /* 六年级各班人数：按班级字符串取全班人数，并算“达 30%”所需人数 */
+      function classSizeOf(cls){
+        var s=normCls(cls);
+        if(CLASS_SIZES[s]) return CLASS_SIZES[s];
+        var m=s.match(/六(?:年级)?\s*(\d+)\s*班/);
+        if(m) return CLASS_SIZES["六年级"+m[1]+"班"]||0;
+        return 0;
+      }
+      function thresh30(size){ return size?Math.ceil(size*0.3):0; }
+      function groupByCls(recs){
+        var g={};
+        recs.forEach(function(r){ var cls=normCls(r.cls); if(!cls) return; if(!g[cls]) g[cls]=[]; g[cls].push(r); });
+        return g;
+      }
+      function policyAlertsHtml(alerts){
+        if(!alerts.length) return "";
+        var h='<div class="cluster-list" style="margin-top:10px">';
+        alerts.forEach(function(a){
+          h+='<div class="cluster-item level-'+a.level+'"><div class="c-main"><b>'+esc(a.title)+'</b><div class="c-sub">'+esc(a.sub)+"</div></div></div>";
+        });
+        return h+"</div>";
+      }
+      /* 政策线同样受结案状态控制：某班已有结案疫情段时，只看该段最后一例之后的新病例，
+         结案段覆盖的历史病例不再触发政策红提示；没有结案记录的班照常看全部病例 */
+      function afterCloseCases(modId,recs,dateOf){
+        return recs.filter(function(r){
+          var O=outbreaks[modId][normCls(r.cls)];
+          if(!O||!O.closed) return true;
+          var end=O.end||O.start||"";
+          var d=dateOf(r);
+          return !d||d>end;
+        });
+      }
+      /* 集中发热的其他政策线：同班 2 天 ≥10 例；同班单日新增 ≥5 例（班级线上教学标准）；全校流感样病例 7 天 ≥10 例暴发 */
+      function feverPolicyInfo(){
+        var alerts=[];
+        var cases=afterCloseCases("fever",store.fever.filter(isFeverCase),feverDateOf);
+        var groups=groupByCls(cases);
+        Object.keys(groups).forEach(function(cls){
+          var arr=groups[cls];
+          var daily={};
+          arr.forEach(function(r){ var d=feverDateOf(r); if(d) daily[d]=(daily[d]||0)+1; });
+          Object.keys(daily).forEach(function(d){
+            if(daily[d]>=5) alerts.push({level:"red",view:"fever",title:"达到班级线上教学标准："+cls,sub:fmtDate(d)+" 当天新发现发热病例 "+daily[d]+" 例（≥5 例）。按文件：经评估疫情有扩散可能的，该班可实施线上教学，期限一般 4 天；仍有流感样症状的学生，需体温恢复正常、其他症状消失 48 小时后返校。"});
+          });
+          var w2=winMax(arr,feverDateOf,2);
+          if(w2.max>=10) alerts.push({level:"red",view:"fever",title:"集中发热疫情（2 天 ≥10 例）："+cls,sub:"自 "+fmtDate(w2.start)+" 起 2 天内发热 "+w2.max+" 例，已达到集中发热疫情标准，请立即上报地段保健科和主管领导，并配合采样。"});
+        });
+        Object.keys(groups).forEach(function(cls){
+          var size=classSizeOf(cls); if(!size) return;
+          var active=groups[cls].filter(function(r){return !r.backTime;}).length;
+          if(active>=thresh30(size)) alerts.push({level:"red",view:"fever",title:"达到班级线上教学标准（现症发热达 30%）："+cls,sub:"该班全班 "+size+" 人，目前尚未返校的发热学生 "+active+" 人，已达全班 30%（"+thresh30(size)+" 人）。按文件：经评估可实施班级线上教学，期限一般 4 天。"});
+        });
+        var ili=afterCloseCases("fever",store.fever.filter(function(r){return r.fluLike==="是";}),feverDateOf);
+        var wI=winMax(ili,feverDateOf,7);
+        if(wI.max>=10) alerts.push({level:"red",view:"fever",title:"流感样病例暴发疫情：全校 7 天内 "+wI.max+" 例",sub:"自 "+fmtDate(wI.start)+" 起 7 天内流感样病例达 "+wI.max+" 例（≥10 例即为暴发疫情"+(wI.max>=30?"；≥30 例或出现住院、死亡病例时按更高级别处置":"")+"），请立即上报并配合疾控采样、评估停课 / 线上教学。"});
+        return alerts;
+      }
+      /* 急性胃肠炎的其他政策线：全校 7 天 ≥20 例暴发；同班单日新增 ≥5 例（班级停课标准） */
+      function vomitPolicyInfo(){
+        var alerts=[];
+        var groups=groupByCls(afterCloseCases("vomit",store.vomit,vomitDayOf));
+        Object.keys(groups).forEach(function(cls){
+          var daily={};
+          groups[cls].forEach(function(r){ var d=vomitDayOf(r); if(d) daily[d]=(daily[d]||0)+1; });
+          Object.keys(daily).forEach(function(d){
+            if(daily[d]>=5) alerts.push({level:"red",view:"vomit",title:"达到班级停课标准："+cls,sub:fmtDate(d)+" 当天新增急性胃肠炎（呕吐）病例 "+daily[d]+" 例（中小学校 ≥5 例）。按文件：建议该班最晚于次日停课或改变教学方式，停课 3 天，并立即报告属地疾控；患病学生症状消失后 3 天（72 小时）方可复课。另请核对：当天因胃肠炎缺勤达班级总人数 30% 也达到停课标准。"});
+          });
+        });
+        Object.keys(groups).forEach(function(cls){
+          var size=classSizeOf(cls); if(!size) return;
+          var daily={};
+          groups[cls].forEach(function(r){ var d=vomitDayOf(r); if(d) daily[d]=(daily[d]||0)+1; });
+          Object.keys(daily).forEach(function(d){
+            if(daily[d]>=thresh30(size)&&daily[d]<5) alerts.push({level:"red",view:"vomit",title:"达到班级停课标准（单日达全班 30%）："+cls,sub:fmtDate(d)+" 当天呕吐（急性胃肠炎）"+daily[d]+" 例，该班全班 "+size+" 人，已达 30%（"+thresh30(size)+" 人）。按文件：建议该班最晚于次日停课或改变教学方式，停课 3 天，并立即报告属地疾控；患病学生症状消失后 3 天（72 小时）方可复课。"});
+          });
+        });
+        var w=winMax(afterCloseCases("vomit",store.vomit,vomitDayOf),vomitDayOf,7);
+        if(w.max>=20) alerts.push({level:"red",view:"vomit",title:"急性胃肠炎暴发疫情：全校 7 天内 "+w.max+" 例",sub:"自 "+fmtDate(w.start)+" 起 7 天内达 "+w.max+" 例（≥20 例即为暴发疫情；感染性腹泻 7 天 ≥20 例或死亡 1 例按突发公共卫生事件处置），请立即上报地段保健科和区疾控，配合采样、消毒与停课评估。"});
+        return alerts;
+      }
+      /* 传染病登记里的病种聚集判定：手足口 / 疱疹性咽峡炎、猩红热、急性出血性结膜炎 */
+      function infectiousDayOf(r){ return String(r.onset||r.reportTime||"").slice(0,10); }
+      function infectiousPolicyInfo(){
+        var alerts=[];
+        function has(r,words){ var d=String(r.disease||""); return words.some(function(w){return d.indexOf(w)>=0;}); }
+        var hfmd=store.infectious.filter(function(r){return has(r,["手足口","疱疹性咽峡炎","肠道病毒"]);});
+        var hfGroups=groupByCls(hfmd);
+        Object.keys(hfGroups).forEach(function(cls){
+          var w=winMax(hfGroups[cls],infectiousDayOf,7);
+          if(w.max>=2) alerts.push({level:"amber",view:"infectious",title:"手足口 / 疱疹性咽峡炎聚集提示："+cls,sub:"自 "+fmtDate(w.start)+" 起 1 周内 "+w.max+" 例（同班 ≥2 例即为聚集）。病例管理至症状消失后 1 周，复课须持地段保健科复课证明；小学低年级同班 ≥2 例建议班级线上教学 10 天，高年级落实班级内就餐、暂停大型集体活动。"});
+        });
+        var wH=winMax(hfmd,infectiousDayOf,7);
+        if(wH.max>=10) alerts.push({level:"red",view:"infectious",title:"手足口病暴发疫情：全校 1 周内 "+wH.max+" 例",sub:"1 周内同一集体单位 ≥10 例即为暴发疫情（突发公共卫生事件），请立即上报并配合评估机构线上教学（一般 10 天）。"});
+        else if(wH.max>=5) alerts.push({level:"amber",view:"infectious",title:"手足口病聚集性疫情：全校 1 周内 "+wH.max+" 例",sub:"1 周内同一集体单位 5 例以上、不足 10 例为聚集性疫情，请上报地段保健科并加强晨午检与消毒。"});
+        var scar=store.infectious.filter(function(r){return has(r,["猩红热"]);});
+        var scGroups=groupByCls(scar);
+        Object.keys(scGroups).forEach(function(cls){
+          var w=winMax(scGroups[cls],infectiousDayOf,7);
+          if(w.max>=3) alerts.push({level:"red",view:"infectious",title:"猩红热聚集疫情："+cls,sub:"自 "+fmtDate(w.start)+" 起 1 周内 "+w.max+" 例（同班 ≥3 例即为聚集）。同起疫情中的急性扁桃体炎也按猩红热管理，一般隔离 7 天痊愈后复课；密接医学观察 7 天；采样为所有病例及 10% 密接咽拭子；连续 7 天无新发可结案。"});
+        });
+        var wS=winMax(scar,infectiousDayOf,7);
+        if(wS.max>=10) alerts.push({level:"red",view:"infectious",title:"猩红热突发公共卫生事件：全校 1 周内 "+wS.max+" 例",sub:"1 周内同一集体单位 ≥10 例有流行病学关联病例即为突发公共卫生事件，请立即上报。"});
+        else if(wS.max>=5) alerts.push({level:"red",view:"infectious",title:"猩红热聚集疫情：全校 1 周内 "+wS.max+" 例",sub:"1 周内同一学校 ≥5 例有流行病学关联病例即为聚集疫情，请上报地段保健科。"});
+        var conj=store.infectious.filter(function(r){return has(r,["结膜炎"]);});
+        var cjGroups=groupByCls(conj);
+        Object.keys(cjGroups).forEach(function(cls){
+          var w=winMax(cjGroups[cls],infectiousDayOf,3);
+          if(w.max>=3) alerts.push({level:"red",view:"infectious",title:"急性出血性结膜炎聚集："+cls,sub:"自 "+fmtDate(w.start)+" 起 3 天内 "+w.max+" 例（≥3 例即为聚集）。患者病后居家休息 7–10 天，特别注意手卫生，采样为眼拭子。"});
+        });
+        return alerts;
+      }
+      function infectiousPolicyHtml(){
+        var alerts=infectiousPolicyInfo();
+        var h='<section class="panel"><h2>政策监测与要点</h2>'
+          +'<p class="panel-note">依据属地疾控《学校传染病聚集疫情报告及处置》（2026-9），系统按传染病记录自动判定下列聚集线；达到后请第一时间报告地段保健科和主管领导。</p>';
+        if(alerts.length===0) h+='<div class="empty">目前没有病种达到聚集线。下面是各病种的处置要点，登记时可对照：</div>';
+        else h+=policyAlertsHtml(alerts);
+        h+='<div class="c-sub" style="margin-top:12px;line-height:1.9;color:var(--ink-2);font-size:13.5px">'
+          +'<b>手足口病 / 疱疹性咽峡炎：</b>管理至症状消失后 1 周，复课须持地段保健科复课证明；1 周内同班累计 ≥10 例，或 3 个班各 ≥2 例，经评估可班级 / 机构线上教学 10 天。<br>'
+          +'<b>猩红热：</b>一般隔离 7 天痊愈后复课，密接医学观察 7 天，连续 7 天无新发结案。<br>'
+          +'<b>急性出血性结膜炎：</b>病后居家休息 7–10 天，注意手卫生。<br>'
+          +'<b>可复课日期怎么填：</b>诺如 / 急性胃肠炎 = 症状消失后 3 天；手足口 / 疱疹性咽峡炎 = 症状消失后 1 周；猩红热 = 隔离 7 天痊愈后；流感样症状 = 症状消失 48 小时后（新冠另需两次抗原阴性或满 7 天）。<br>'
+          +'<b>复课证明：</b>诊断传染病的学生病愈且隔离期满，须由地段保健科开具复课证明，查验后方可复课。'
+          +"</div></section>";
+        return h;
+      }
+      function isolationStatsHtml(){
+        var inSchool={cls:{},n:0}, online={cls:{},n:0};
+        store.isolation.forEach(function(r){
+          var bucket=r.form==="校内隔离"?inSchool:((r.form==="线上教学"||r.form==="线上隔离")?online:null);
+          if(!bucket) return;
+          bucket.cls[r.cls||"未填班级"]=1; bucket.n++;
+        });
+        function clsCount(o){ return Object.keys(o.cls).length; }
+        var h='<div class="iso-stats">'
+          +'<div class="iso-stat"><div class="num">'+inSchool.n+'</div><div class="lbl">校内隔离（条）</div><div class="detail">涉及 '+clsCount(inSchool)+' 个班级</div></div>'
+          +'<div class="iso-stat"><div class="num">'+online.n+'</div><div class="lbl">线上隔离 / 线上教学（条）</div><div class="detail">涉及 '+clsCount(online)+' 个班级</div></div>'
+          +'<div class="iso-stat"><div class="num">'+store.isolation.length+'</div><div class="lbl">隔离记录合计（条）</div><div class="detail">校内与线上分开统计，互不混算</div></div>'
+          +"</div>"
+          +'<p class="panel-note" style="margin:0 0 14px">按登记表「2026.9-2027.1 隔离班级及日期」的五列记录：班级、原因、隔离日期、隔离形式、备注。隔离日期照原表写法填，可以是一天内的时段（如 2026.9.20 8:00-13:30），也可以是日期段（如 2026.9.21-9.30）；备注里写天数（如 1天、10天）。</p>';
+        return h;
+      }
+      function cellVal(mod,rec,key){
+        if(mod.id==="inventory"&&key==="expStatus"){var s=expStatus(rec);return '<span class="pill '+s.cls+'">'+esc(s.txt)+"</span>";}
+        if(mod.id==="inventory"&&key==="stock") return esc(stockOf(rec));
+        if(mod.id==="inventory"&&key==="restock"){ if(rec.restock==="是") return '<span class="pill amber">待补充</span>'; return "否"; }
+        if(mod.id==="checkup"&&key==="bmi") return esc(bmiOf(rec));
+        if(mod.id==="clinic"&&key==="note"){ if(isTrauma(rec)) return '<span class="pill red">外伤</span> '+(noteIsOne(rec.note)?"1":esc(rec.note)); return rec.note?esc(rec.note):"—"; }
+        if(mod.id==="fever"&&key==="isFever"){ if(rec.isFever==="是") return '<span class="pill red">发热</span>'; return rec.isFever?esc(rec.isFever):"—"; }
+        if(mod.id==="fever"&&key==="fluLike"){ if(rec.fluLike==="是") return '<span class="pill amber">流感样病例</span>'; return rec.fluLike?esc(rec.fluLike):"—"; }
+        if(mod.id==="fever"&&key==="expectBack"){ var cb=feverCanBack(rec); return cb?esc(fmtDateTime(cb)):"—"; }
+        if(mod.id==="vomit"&&key==="canBack"){ var vb=vomitCanBack(rec); return vb?esc(fmtDateTime(vb)):"—"; }
+        if(mod.id==="infectious"&&key==="backProof"){ if(rec.backProof==="已开具") return '<span class="pill ok">已开具</span>'; if(rec.backProof==="未开具") return '<span class="pill amber">未开具</span>'; return rec.backProof?esc(rec.backProof):"—"; }
+        if(mod.id==="insurance"&&key==="status"){ var cs=rec.status==="已参保"?"ok":(rec.status==="未参保"?"red":"amber"); return '<span class="pill '+cs+'">'+esc(rec.status||"—")+"</span>"; }
+        if(mod.id==="insurance"&&key==="payStatus"){ var cp=rec.payStatus==="已缴费"?"ok":(rec.payStatus==="未缴费"?"red":(rec.payStatus==="已减免"?"ok":"amber")); return '<span class="pill '+cp+'">'+esc(rec.payStatus||"—")+"</span>"; }
+        if(mod.id==="infectious"&&key==="suspend"){ if(String(rec.suspend||"").indexOf("是")===0) return '<span class="pill amber">已停课</span> '+esc(rec.suspend); return rec.suspend?esc(rec.suspend):"—"; }
+        if(mod.id==="isolation"&&key==="form"){ if(rec.form==="校内隔离") return '<span class="pill amber">校内隔离</span>'; if(rec.form==="线上教学") return '<span class="pill plain">线上教学</span>'; if(rec.form==="线上隔离") return '<span class="pill plain">线上隔离</span>'; return rec.form?esc(rec.form):"—"; }
+        var v=rec[key];
+        if(key==="cls"&&v) v=normCls(v); /* 班级一律显示标准名，同一班不出现两种写法 */
+        if(v===undefined||v===null||v==="") return "—";
+        var f=fieldOf(mod,key);
+        if(f&&f.type==="date") return esc(fmtDate(v));
+        if(f&&f.type==="datetime") return esc(fmtDateTime(v));
+        return esc(v);
+      }
+      function labelOf(mod,key){
+        if(key==="bmi") return "BMI";
+        if(key==="expStatus") return "效期状态";
+        var f=fieldOf(mod,key); return f?f.label:key;
+      }
+      function recSummary(mod,rec){
+        var parts=[];
+        mod.summary.forEach(function(k){ if(rec[k]) parts.push(rec[k]); });
+        return parts.join(" · ");
+      }
+
+      /* ================= navigation ================= */
+      function renderNav(){
+        var nav=document.getElementById("mainNav");
+        var html='<button class="nav-item'+(currentView==="dashboard"?" active":"")+'" data-view="dashboard">'+ICONS.dash+'<span>总览</span></button>';
+        GROUPS.forEach(function(g){
+          html+='<div class="side-label">'+esc(g)+"</div>";
+          MODULES.filter(function(m){return m.group===g;}).forEach(function(m){
+            html+='<button class="nav-item'+(currentView===m.id?" active":"")+'" data-view="'+m.id+'">'+ICONS[m.icon]+"<span>"+esc(m.name)+'</span><span class="nav-count">'+store[m.id].length+"</span></button>";
+          });
+        });
+        nav.innerHTML=html;
+        var btns=nav.querySelectorAll("[data-view]");
+        for(var i=0;i<btns.length;i++){
+          btns[i].addEventListener("click",function(){
+            currentView=this.getAttribute("data-view");
+            searchText=""; filterVal="";
+            document.getElementById("mainNav").classList.remove("open");
+            document.getElementById("sideFoot").classList.remove("open");
+            document.getElementById("menuToggle").setAttribute("aria-expanded","false");
+            render();
+            window.scrollTo(0,0);
+          });
+        }
+      }
+
+      /* ================= dashboard ================= */
+      function todos(){
+        var list=[];
+        store.inventory.forEach(function(r){
+          var s=expStatus(r), n=daysUntil(r.expiry);
+          if(n!==null&&n<0) list.push({cls:"red",html:"<b>"+esc(r.name)+"</b> 已过期 "+Math.abs(n)+" 天",sub:"总库存 "+stockOf(r)+" "+esc(r.unit||"")+"，请按规定处理",view:"inventory"});
+          else if(n!==null&&n<=90) list.push({cls:"amber",html:"<b>"+esc(r.name)+"</b> "+n+" 天后到期",sub:"总库存 "+stockOf(r)+" "+esc(r.unit||"")+"，记得提前补充",view:"inventory"});
+          if(r.restock==="是") list.push({cls:"amber",html:"<b>药品待补充</b> "+esc(r.name),sub:"总库存 "+stockOf(r)+" "+esc(r.unit||"")+" · 有效期至 "+fmtDate(r.expiry),view:"inventory"});
+        });
+        feverClusterInfo().alerts.forEach(function(a){
+          if(a.episode) list.unshift({cls:"red",html:"<b>"+(a.episode.manual?"疫情（手动标红）":"聚集发热疫情")+"</b> "+esc(a.cls)+" 自 "+fmtDate(a.epFirst)+" 起共 "+a.epCount+" 例发热",sub:a.episode.manual?"你手动标红的一起疫情，尚未结案；处理完在发热记录里点「已结案」结束":"已达到 5 例聚集线，请按聚集疫情流程处置（上报、消毒、必要时班级隔离）",view:"fever"});
+          else if(a.level==="amber") list.push({cls:"amber",html:"<b>发热预警</b> "+esc(a.cls)+" 3 天内已有 4 例发热",sub:"再多 1 例即达到 5 例聚集疫情，请提前关注",view:"fever"});
+        });
+        vomitClusterInfo().alerts.forEach(function(a){
+          if(a.episode) list.unshift({cls:"red",html:"<b>"+(a.episode.manual?"疫情（手动标红）":"聚集呕吐疫情")+"</b> "+esc(a.cls)+" 自 "+fmtDate(a.epFirst)+" 起共 "+a.epCount+" 例呕吐",sub:a.episode.manual?"你手动标红的一起疫情，尚未结案；处理完在呕吐记录里点「已结案」结束":"已达到 3 例聚集线，请按聚集疫情流程处置（上报、排查饮食与饮水、加强消毒）",view:"vomit"});
+          else if(a.level==="amber") list.push({cls:"amber",html:"<b>呕吐预警</b> "+esc(a.cls)+" 3 天内已有 2 例呕吐",sub:"再多 1 例即达到 3 例聚集疫情，请提前关注",view:"vomit"});
+        });
+        store.isolation.forEach(function(r){
+          list.push({cls:"teal",html:"<b>班级隔离</b> "+esc(r.cls||"")+" · "+esc(r.form||""),sub:esc(r.reason||"")+" · "+esc(r.isoDate||"")+(r.note?" · "+esc(r.note):""),view:"isolation"});
+        });
+        store.infectious.forEach(function(r){
+          if(String(r.suspend||"").indexOf("是")===0) list.push({cls:"amber",html:"<b>班级停课</b> "+esc(r.cls||""),sub:esc(r.disease||"")+" · "+esc(r.suspend||""),view:"infectious"});
+          if(!r.backDate) list.push({cls:"teal",html:"<b>传染病待复课</b> "+esc(r.name||"")+"（"+esc(r.cls||"")+"）",sub:esc(r.disease||"")+" · 发病于 "+fmtDate(r.onset)+(r.backTime?"，可复课日期 "+fmtDate(r.backTime)+"，尚未填实际复课日期":"，尚未填实际复课日期"),view:"infectious"});
+        });
+        store.fever.forEach(function(r){
+          if(!r.backTime){ var cb=feverCanBack(r); list.push({cls:"teal",html:"<b>发热待返校</b> "+esc(r.name||"")+"（"+esc(r.cls||"")+"）",sub:esc(r.symptom||"")+" · 发生于 "+fmtDate(r.onset||r.date)+(cb?"，痊愈后 48 小时，最早可返校 "+fmtDateTime(cb):" · 尚未填“痊愈时间”，填后自动算返校时间"),view:"fever"}); }
+        });
+        store.vomit.forEach(function(r){
+          var vb=vomitCanBack(r);
+          if(vb&&new Date(vb)>new Date()) list.push({cls:"teal",html:"<b>呕吐待返校</b> "+esc(r.name||"")+"（"+esc(r.cls||"")+"）",sub:"症状消失后 72 小时（3 天），最早可返校 "+fmtDateTime(vb),view:"vomit"});
+        });
+        feverPolicyInfo().forEach(function(a){ list.unshift({cls:"red",html:"<b>政策提示</b> "+esc(a.title),sub:a.sub,view:"fever"}); });
+        vomitPolicyInfo().forEach(function(a){ list.unshift({cls:"red",html:"<b>政策提示</b> "+esc(a.title),sub:a.sub,view:"vomit"}); });
+        infectiousPolicyInfo().forEach(function(a){ list.push({cls:a.level==="red"?"red":"amber",html:"<b>政策提示</b> "+esc(a.title),sub:a.sub,view:"infectious"}); });
+        return list;
+      }
+      function renderDashboard(){
+        var t=todayStr();
+        var clinicToday=store.clinic.filter(function(r){return r.date===t;}).length;
+        var feverToday=store.fever.filter(function(r){return r.date===t;}).length;
+        var td=todos();
+        var expSoon=store.inventory.filter(function(r){var n=daysUntil(r.expiry);return n!==null&&n<=90;}).length;
+        var now=new Date();
+        var dateLine=now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日 · "+now.toLocaleDateString("zh-CN",{weekday:"long"});
+
+        var html="";
+        html+="<h1>今日总览</h1><p class='sub'>"+esc(dateLine)+" ｜ 全校健康工作都在这里，先看提醒，再处理记录。</p>";
+        html+='<div class="stat-strip">'
+          +'<div class="stat"><div class="num">'+clinicToday+'</div><div class="lbl">今日接诊（人次）</div></div>'
+          +'<div class="stat"><div class="num">'+feverToday+'</div><div class="lbl">今日发热（人）</div></div>'
+          +'<div class="stat'+(td.length?" warn":"")+'"><div class="num">'+td.length+'</div><div class="lbl">待跟进事项</div></div>'
+          +'<div class="stat'+(expSoon?" bad":"")+'"><div class="num">'+expSoon+'</div><div class="lbl">临期 / 过期物资</div></div>'
+          +"</div>";
+
+        html+='<div class="cols"><div>';
+        /* todos */
+        html+='<section class="panel"><h2>提醒与待跟进</h2>';
+        if(td.length===0) html+='<div class="empty">目前没有待跟进的事项，做得不错。</div>';
+        td.slice(0,8).forEach(function(x){
+          html+='<div class="todo"><span class="dot '+x.cls+'"></span><div class="txt">'+x.html+"<span>"+esc(x.sub)+'</span></div><button class="btn small" data-goto="'+x.view+'">查看</button></div>';
+        });
+        html+="</section>";
+
+        /* recent */
+        var all=[];
+        MODULES.forEach(function(m){
+          if(m.id==="inventory") return; /* 库存的日期是有效期，不是记录日期，不进最近记录 */
+          store[m.id].forEach(function(r){ all.push({mod:m,rec:r,when:r[m.dateKey]||""}); });
+        });
+        all.sort(function(a,b){return a.when<b.when?1:(a.when>b.when?-1:0);});
+        html+='<section class="panel"><h2>最近记录</h2>';
+        if(all.length===0) html+='<div class="empty">还没有任何记录，从左边选一个模块，点“新增记录”开始。</div>';
+        all.slice(0,7).forEach(function(x){
+          html+='<div class="recent"><span class="when">'+esc(fmtDate(x.when))+'</span><span class="what"><span class="tag">'+esc(x.mod.name)+"</span>"+esc(recSummary(x.mod,x.rec))+"</span></div>";
+        });
+        html+="</section></div><div>";
+
+        /* module counts */
+        var max=1; MODULES.forEach(function(m){ if(store[m.id].length>max) max=store[m.id].length; });
+        html+='<section class="panel"><h2>各模块记录数</h2><p class="panel-note">点任意一行直接进入那个模块。</p>';
+        MODULES.forEach(function(m){
+          var pct=Math.round(store[m.id].length/max*100);
+          html+='<button class="mod-row" data-goto="'+m.id+'"><span class="nm">'+esc(m.name)+'</span><span class="bar"><i style="width:'+pct+'%"></i></span><span class="ct">'+store[m.id].length+" 条</span></button>";
+        });
+        html+="</section>";
+
+        /* monthly clinic chart */
+        var months=[], counts=[], labels=[];
+        for(var i=5;i>=0;i--){
+          var dt=new Date(now.getFullYear(),now.getMonth()-i,1);
+          var key=dt.getFullYear()+"-"+pad(dt.getMonth()+1);
+          months.push(key); labels.push((dt.getMonth()+1)+"月"); counts.push(0);
+        }
+        store.clinic.forEach(function(r){
+          if(!r.date) return; var idx=months.indexOf(r.date.slice(0,7)); if(idx>=0) counts[idx]++;
+        });
+        var cmax=1; counts.forEach(function(c){if(c>cmax)cmax=c;});
+        var W=320,H=150,base=118,bw=34,gap=(W-6*bw)/7;
+        var svg='<svg viewBox="0 0 '+W+" "+H+'" width="100%" role="img" aria-label="近六个月接诊人次柱状图">';
+        svg+='<line x1="6" y1="'+base+'" x2="'+(W-6)+'" y2="'+base+'" stroke="var(--line)" stroke-width="1"/>';
+        counts.forEach(function(c,idx){
+          var h=Math.round(c/cmax*84), x=gap+idx*(bw+gap), y=base-h;
+          svg+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="4" fill="var(--accent)"/>';
+          svg+='<text x="'+(x+bw/2)+'" y="'+(y-6)+'" text-anchor="middle" font-size="12" fill="var(--ink-2)">'+c+"</text>";
+          svg+='<text x="'+(x+bw/2)+'" y="'+(base+18)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+labels[idx]+"</text>";
+        });
+        svg+="</svg>";
+        html+='<section class="panel"><h2>近六个月接诊人次</h2>'+svg+"</section>";
+
+        /* backup */
+        html+='<section class="panel"><h2>备份与导出</h2><p class="panel-note">备份文件存在你自己的电脑上；每个模块里也能单独导出成表格（Excel / WPS 可打开）。</p>'
+          +'<div class="backup-row"><button class="btn primary" id="btnBackup">导出全部备份</button>'
+          +'<button class="btn" id="btnImport">导入备份文件</button>'
+          +'<button class="btn danger" id="btnClearDemo">清空示例记录</button></div></section>';
+
+        html+="</div></div>";
+        root.innerHTML=html;
+
+        var go=root.querySelectorAll("[data-goto]");
+        for(var i2=0;i2<go.length;i2++) go[i2].addEventListener("click",function(){ currentView=this.getAttribute("data-goto"); searchText=""; filterVal=""; render(); window.scrollTo(0,0); });
+        document.getElementById("btnBackup").addEventListener("click",exportBackup);
+        document.getElementById("btnImport").addEventListener("click",function(){document.getElementById("fileInput").click();});
+        document.getElementById("btnClearDemo").addEventListener("click",function(){
+          confirmDialog("清空示例记录？","示例记录会被删掉，你自己新增的记录不受影响。",function(){
+            MODULES.forEach(function(m){ store[m.id]=store[m.id].filter(function(r){return !r._demo;}); });
+            toast("示例记录已清空"); render();
+          });
+        });
+      }
+
+      /* ================= clinic weekly summary ================= */
+      function weekBounds(offset){
+        var now=new Date();
+        var d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+        var dow=(d.getDay()+6)%7; /* 周一为一周第一天 */
+        var mon=new Date(d); mon.setDate(d.getDate()-dow+offset*7);
+        var sun=new Date(mon); sun.setDate(mon.getDate()+6);
+        return {start:isoOf(mon),end:isoOf(sun)};
+      }
+      function clinicWeekHtml(){
+        var b=weekBounds(weekSel), map={}, rows=[];
+        store.clinic.forEach(function(r){
+          if(!r.date||r.date<b.start||r.date>b.end) return;
+          var cls=((r.grade||"")+(r.cls||""))||"未填班级";
+          if(!map[cls]){ map[cls]={cls:cls,total:0,trauma:0,hosp:0}; rows.push(map[cls]); }
+          var o=map[cls]; o.total++;
+          if(isTrauma(r)){ o.trauma++; if(traumaToHosp(r)) o.hosp++; }
+        });
+        rows.sort(function(a,b2){return b2.total-a.total;});
+        var tt=0,tr=0,th=0;
+        rows.forEach(function(o){tt+=o.total;tr+=o.trauma;th+=o.hosp;});
+        var statusLine="";
+        if(weekSel===0){
+          var monD=new Date(b.start+"T00:00:00");
+          var friCut=new Date(monD); friCut.setDate(monD.getDate()+4); friCut.setHours(15,30,0,0);
+          if(new Date()>=friCut) statusLine="本周汇总已生成（周五 15:30），下面就是本周的完整数据。";
+          else statusLine="本周数据还在陆续记录中，将于周五 15:30 汇总；下面是截至目前的数字。";
+        }else{
+          statusLine="上周数据已于上周五 15:30 汇总完成。";
+        }
+        var h='<section class="panel"><h2>每周汇总（按班级）</h2>'
+          +'<p class="panel-note">每周五 15:30 汇总本周数据（周一至周日）：每个班接诊多少人次、其中外伤多少、外伤前往就医多少。外伤按备注（外伤）里填了“1”统计（旧记录里写了“外伤”的也算）；治疗里写了就医 / 送医 / 医院的，计入外伤前往就医。外伤记录在下方列表里整行标红。</p>'
+          +'<p class="panel-note">'+esc(statusLine)+'</p>'
+          +'<div class="week-toggle"><button class="btn small'+(weekSel===0?" active":"")+'" data-week="0">本周</button>'
+          +'<button class="btn small'+(weekSel===-1?" active":"")+'" data-week="-1">上周</button>'
+          +'<span class="range">'+esc(fmtDate(b.start))+" – "+esc(fmtDate(b.end))+"</span></div>";
+        if(rows.length===0){
+          h+='<div class="empty">这一周还没有接诊记录。</div>';
+        }else{
+          h+='<table class="sum-table"><thead><tr><th>班级</th><th>接诊人次</th><th>其中外伤</th><th>外伤前往就医</th></tr></thead><tbody>';
+          rows.forEach(function(o){
+            h+="<tr><td>"+esc(o.cls)+'</td><td>'+o.total+'</td><td>'+(o.trauma?'<span class="hl">'+o.trauma+"</span>":"0")+"</td><td>"+o.hosp+"</td></tr>";
+          });
+          h+="</tbody><tfoot><tr><td>全校合计</td><td>"+tt+"</td><td>"+tr+"</td><td>"+th+"</td></tr></tfoot></table>";
+        }
+        h+="</section>";
+        return h;
+      }
+
+      /* ================= module view ================= */
+      function filteredRows(mod){
+        var rows=store[mod.id].slice();
+        if(mod.id==="inventory"){ /* 库存按有效期从近到远排，快到期的在最前 */
+          rows.sort(function(a,b){var x=a.expiry||"",y=b.expiry||"";return x<y?-1:(x>y?1:0);});
+        }else if(mod.id==="fever"){ /* 发热按班级分块往下记：同一个班的记录永远连成一整块、绝不拆开；班与班按班级顺序排，班内按发生时间（症状首次出现，没填按日期）从早到晚，像登记簿一样往下写 */
+          rows.sort(function(a,b){
+            var ca=normCls(a.cls), cb=normCls(b.cls);
+            var ia=CLASS_LIST.indexOf(ca), ib=CLASS_LIST.indexOf(cb);
+            if(ia<0&&ib<0){ if(ca!==cb) return ca<cb?-1:1; }
+            else if(ia!==ib) return ia<0?1:(ib<0?-1:ia-ib);
+            var x=feverDateOf(a), y=feverDateOf(b); if(x!==y) return x<y?-1:1;
+            var ox=String(a.onset||a.date||""), oy=String(b.onset||b.date||""); if(ox!==oy) return ox<oy?-1:1;
+            var dx=String(a.date||""), dy=String(b.date||""); return dx<dy?-1:(dx>dy?1:0);
+          });
+        }else if(mod.id==="vomit"){ /* 呕吐按班级分块：同班排在一起（班级名先规范化，同班永远连成一块），班内按症状开始时间从新到旧 */
+          rows.sort(function(a,b){
+            var ca=normCls(a.cls), cb=normCls(b.cls);
+            var ia=CLASS_LIST.indexOf(ca), ib=CLASS_LIST.indexOf(cb);
+            if(ia!==ib){ if(ia<0&&ib<0) return ca<cb?-1:(ca>cb?1:0); return ia<0?1:(ib<0?-1:ia-ib); }
+            var x=a[mod.dateKey]||"",y=b[mod.dateKey]||""; return x<y?1:(x>y?-1:0);
+          });
+        }else{
+          rows.sort(function(a,b){var x=a[mod.dateKey]||"",y=b[mod.dateKey]||"";return x<y?1:(x>y?-1:0);});
+        }
+        if(filterVal&&mod.filter) rows=rows.filter(function(r){return String(r[mod.filter.key]||"")===filterVal;});
+        if(searchText){
+          var q=searchText.toLowerCase();
+          rows=rows.filter(function(r){
+            return mod.fields.some(function(f){return String(r[f.k]||"").toLowerCase().indexOf(q)>=0;});
+          });
+        }
+        return rows;
+      }
+      function renderModule(mod){
+        if(selFor!==mod.id){ selMap={}; selFor=mod.id; }
+        var existIds={}; store[mod.id].forEach(function(r){ existIds[r._id]=1; });
+        Object.keys(selMap).forEach(function(id){ if(!existIds[id]) delete selMap[id]; });
+        var rows=filteredRows(mod);
+        var html="";
+        html+='<div class="view-head"><div><h1>'+esc(mod.name)+'</h1><p class="sub" style="margin:0">'+esc(mod.group)+" ｜ 共 "+store[mod.id].length+" 条记录</p></div>"
+          +'<div class="spacer"></div><div class="actions">'
+          +'<button class="btn" id="btnImportTbl">从表格导入</button>'
+          +'<button class="btn" id="btnTpl">下载导入模板</button>'
+          +'<button class="btn" id="btnCsv">导出表格</button>'
+          +'<button class="btn primary" id="btnAdd">＋ 新增记录</button></div></div>';
+
+        if(mod.id==="clinic") html+=clinicWeekHtml();
+        var feverInfo=null;
+        if(mod.id==="fever"){ feverInfo=feverClusterInfo(); html+=feverByClassHtml(feverInfo); }
+        var vomitInfo=null;
+        if(mod.id==="vomit"){ vomitInfo=vomitClusterInfo(); html+=vomitByClassHtml(vomitInfo); }
+        if(mod.id==="isolation") html+=isolationStatsHtml();
+        if(mod.id==="infectious") html+=infectiousPolicyHtml();
+
+        html+='<div class="toolbar"><div class="search"><input type="search" id="searchInput" placeholder="搜索姓名、班级、内容…" value="'+esc(searchText)+'" aria-label="搜索记录" /></div>';
+        if(mod.filter){
+          var f=fieldOf(mod,mod.filter.key);
+          var opts=[]; store[mod.id].forEach(function(r){var v=r[mod.filter.key]; if(v&&opts.indexOf(v)<0) opts.push(v);});
+          if(f&&f.opts) f.opts.forEach(function(o){if(opts.indexOf(o)<0)opts.push(o);});
+          html+='<div class="fselect"><select id="filterSelect" aria-label="'+esc(mod.filter.label)+'"><option value="">'+esc(mod.filter.label)+"：全部</option>";
+          opts.forEach(function(o){ html+='<option value="'+esc(o)+'"'+(filterVal===o?" selected":"")+">"+esc(o)+"</option>"; });
+          html+="</select></div>";
+        }
+        html+="</div>";
+
+        var selCount=Object.keys(selMap).filter(function(id){return selMap[id];}).length;
+        html+='<div class="selbar" id="selBar"'+(selCount?"":" hidden")+'>已选 <b id="selCount">'+selCount+'</b> 条记录'
+          +'<button class="btn small danger" id="btnDelSel">删除所选（'+selCount+' 条）</button>'
+          +'<button class="btn small" id="btnClearSel">取消选择</button></div>';
+        html+='<div class="tablebox">';
+        if(rows.length===0){
+          html+='<div class="table-empty"><b>'+(store[mod.id].length===0?"还没有记录":"没有符合条件的记录")+"</b>"+(store[mod.id].length===0?"点右上角“新增记录”，填第一条试试。":"换个关键词或筛选条件再试试。")+"</div>";
+        }else{
+          var hasSeq=(mod.id==="clinic"||mod.id==="fever"||mod.id==="vomit");
+          html+="<table><thead><tr>";
+          html+='<th class="selcol"><input type="checkbox" id="selAll" aria-label="全选当前显示的记录" /><span class="selall-lbl">全选</span></th>';
+          if(hasSeq) html+="<th>序号</th>";
+          mod.cols.forEach(function(k){ html+="<th>"+esc(labelOf(mod,k))+"</th>"; });
+          html+='<th style="text-align:right">操作</th></tr></thead><tbody>';
+          /* 发热记录按班级分块：一张连续大表，同班记录连成一块（按规范化班级名分组，写法不同也合成一块），
+             块与块之间空一行，序号全表连续编号；进行中的疫情段（自动聚集或手动标红，从第一例到最新一例）
+             整段标红，日期列在段内合并成一格，写明疫情时段（如 2026.11.8-11.13聚集性发热）；
+             疫情段之前的旧病例、已结案段的病例照常黑字，已结案段第一行带灰色小标签 */
+          var feverBlock=null;
+          if(mod.id==="fever"&&feverInfo){
+            feverBlock={};
+            var gi=0;
+            while(gi<rows.length){
+              var gCls=normCls(rows[gi].cls);
+              var gj=gi;
+              while(gj<rows.length&&normCls(rows[gj].cls)===gCls) gj++;
+              var gInfo=feverInfo.byCls[gCls];
+              var epStartIdx=-1, epSize=0, noteTxt="";
+              if(gInfo&&gInfo.episode&&gInfo.episode.start){
+                for(var gk=gi;gk<gj;gk++){ if(feverDateOf(rows[gk])>=gInfo.episode.start){ epStartIdx=gk; break; } }
+                if(epStartIdx>=0){
+                  epSize=gj-epStartIdx;
+                  var firstD=feverDateOf(rows[epStartIdx]), lastD=feverDateOf(rows[gj-1]);
+                  noteTxt=fmtDotDate(firstD)+(lastD!==firstD?("-"+fmtDotShort(lastD,firstD)):"")+"聚集性发热";
+                  for(var gi2=0;gi2<store.isolation.length;gi2++){
+                    var iso=store.isolation[gi2];
+                    if(normCls(iso.cls)===gCls&&(iso.form==="线上教学"||iso.form==="线上隔离")){ noteTxt+="（"+iso.form+" "+(iso.isoDate||"")+"）"; break; }
+                  }
+                }
+              }
+              var closedPillId="";
+              if(gInfo&&gInfo.closedSeg){
+                for(var gk2=gi;gk2<gj;gk2++){ var dd=feverDateOf(rows[gk2]); if(dd>=gInfo.closedSeg.start&&dd<=gInfo.closedSeg.end){ closedPillId=rows[gk2]._id; break; } }
+              }
+              for(var gm=gi;gm<gj;gm++) feverBlock[rows[gm]._id]={start:gm===gi,firstGroup:gi===0,cls:gCls,hasInfo:!!gInfo,hasEp:epStartIdx>=0,inEp:epStartIdx>=0&&gm>=epStartIdx,epStart:gm===epStartIdx,epSize:epSize,note:noteTxt,closedPill:rows[gm]._id===closedPillId,closedDate:gInfo&&gInfo.closedSeg?gInfo.closedSeg.closedDate:""};
+              gi=gj;
+            }
+          }
+          var prevGrpCls="";
+          rows.forEach(function(r,ri){
+            var rowCls="";
+            var groupStart=normCls(r.cls)!==prevGrpCls; prevGrpCls=normCls(r.cls);
+            if(mod.id==="clinic"&&isTrauma(r)) rowCls="row-trauma";
+            var fb=feverBlock?feverBlock[r._id]:null;
+            if(mod.id==="fever"&&feverInfo){
+              if(fb&&fb.inEp) rowCls="row-block-red";
+              else{ var fl=feverInfo.byId[r._id]; if(fl==="red") rowCls="row-cluster"; else if(fl==="amber") rowCls="row-warn4"; }
+            }
+            if(mod.id==="vomit"&&vomitInfo){ var vl=vomitInfo.byId[r._id]; if(vl==="red") rowCls="row-cluster"; else if(vl==="amber") rowCls="row-warn4"; }
+            if(fb&&fb.start&&!fb.firstGroup) html+='<tr class="block-gap" aria-hidden="true"><td colspan="'+(mod.cols.length+(hasSeq?1:0)+2)+'"></td></tr>';
+            html+="<tr"+(rowCls?' class="'+rowCls+'"':"")+">";
+            html+='<td class="selcol" data-label="选择"><input type="checkbox" data-sel="'+r._id+'" aria-label="选择这条记录"'+(selMap[r._id]?" checked":"")+" /></td>";
+            if(hasSeq) html+='<td data-label="序号" class="num">'+(ri+1)+"</td>";
+            mod.cols.forEach(function(k){
+              if(fb&&fb.inEp&&k==="date"){
+                if(fb.epStart) html+='<td data-label="日期" class="cluster-note" rowspan="'+fb.epSize+'">'+esc(fb.note)+'<div class="cell-btns">'+epActionBtns("fever",feverInfo.byCls[fb.cls])+"</div></td>";
+                return;
+              }
+              var cv=cellVal(mod,r,k);
+              if(fb&&fb.closedPill&&k==="date") cv+=' <span class="pill plain">已结案 '+esc(fmtDate(fb.closedDate))+"</span>";
+              if(fb&&fb.start&&!fb.hasEp&&fb.hasInfo&&k==="date") cv+='<div class="cell-btns"><button class="btn small" data-ep-mark="fever" data-cls="'+esc(fb.cls)+'">标红为疫情</button></div>';
+              if(mod.id==="vomit"&&groupStart&&k==="cls"){
+                var ve=vomitInfo?vomitInfo.byCls[normCls(r.cls)]:null;
+                if(ve){
+                  if(ve.closedSeg&&!ve.episode) cv+=' <span class="pill plain">已结案 '+esc(fmtDate(ve.closedSeg.closedDate))+"</span>";
+                  cv+='<div class="cell-btns">'+epActionBtns("vomit",ve)+"</div>";
+                }
+              }
+              html+='<td data-label="'+esc(labelOf(mod,k))+'">'+cv+"</td>";
+            });
+            html+='<td class="rowacts"><button class="btn small" data-edit="'+r._id+'">编辑</button> <button class="btn small danger" data-del="'+r._id+'">删除</button></td>';
+            html+="</tr>";
+          });
+          html+="</tbody></table>";
+        }
+        html+="</div>";
+        root.innerHTML=html;
+
+        var wk=root.querySelectorAll("[data-week]");
+        for(var wi=0;wi<wk.length;wi++) wk[wi].addEventListener("click",function(){ weekSel=parseInt(this.getAttribute("data-week"),10); render(); });
+        document.getElementById("btnAdd").addEventListener("click",function(){openForm(mod,null);});
+        document.getElementById("btnCsv").addEventListener("click",function(){exportCsv(mod);});
+        document.getElementById("btnImportTbl").addEventListener("click",function(){openSheetImport(mod);});
+        document.getElementById("btnTpl").addEventListener("click",function(){downloadTemplate(mod);});
+        var si=document.getElementById("searchInput");
+        si.addEventListener("input",function(){
+          searchText=this.value;
+          var pos=this.selectionStart;
+          renderModuleKeep(mod,pos);
+        });
+        var fs=document.getElementById("filterSelect");
+        if(fs) fs.addEventListener("change",function(){ filterVal=this.value; render(); });
+        bindRowButtons(mod);
+        bindSelection(mod,rows);
+        bindCaseButtons(mod);
+      }
+      function renderModuleKeep(mod,pos){
+        var activeId=currentView;
+        renderModule(mod);
+        var si=document.getElementById("searchInput");
+        if(si){ si.focus(); try{si.setSelectionRange(pos,pos);}catch(e){} }
+        currentView=activeId;
+      }
+      function bindRowButtons(mod){
+        var eds=root.querySelectorAll("[data-edit]"), dels=root.querySelectorAll("[data-del]"), i, rec;
+        for(i=0;i<eds.length;i++) eds[i].addEventListener("click",function(){
+          var id=this.getAttribute("data-edit");
+          for(var j=0;j<store[mod.id].length;j++) if(store[mod.id][j]._id===id) rec=store[mod.id][j];
+          openForm(mod,rec);
+        });
+        for(i=0;i<dels.length;i++) dels[i].addEventListener("click",function(){
+          var id=this.getAttribute("data-del"), target=null;
+          for(var j=0;j<store[mod.id].length;j++) if(store[mod.id][j]._id===id) target=store[mod.id][j];
+          confirmDialog("删除这条记录？",mod.name+"："+recSummary(mod,target||{})+"。删除后不能恢复（除非你之前导出了备份）。",function(){
+            store[mod.id]=store[mod.id].filter(function(r){return r._id!==id;});
+            toast("已删除"); render();
+          });
+        });
+      }
+
+      /* 多选删除：勾选框 + 表头全选（只选当前筛选 / 搜索显示出来的记录）+ 删除所选 */
+      function bindSelection(mod,rows){
+        var selAll=document.getElementById("selAll");
+        function selectedCount(){ return Object.keys(selMap).filter(function(id){return selMap[id];}).length; }
+        function refreshBar(){
+          var n=selectedCount(), bar=document.getElementById("selBar");
+          if(bar){
+            bar.hidden=n===0;
+            var c=document.getElementById("selCount"); if(c) c.textContent=n;
+            var b=document.getElementById("btnDelSel"); if(b) b.textContent="删除所选（"+n+" 条）";
+          }
+          if(selAll){
+            var vis=rows.filter(function(r){return selMap[r._id];}).length;
+            selAll.checked=rows.length>0&&vis===rows.length;
+            selAll.indeterminate=vis>0&&vis<rows.length;
+          }
+        }
+        var boxes=root.querySelectorAll("[data-sel]"), i;
+        for(i=0;i<boxes.length;i++) boxes[i].addEventListener("change",function(){
+          var id=this.getAttribute("data-sel");
+          if(this.checked) selMap[id]=true; else delete selMap[id];
+          refreshBar();
+        });
+        if(selAll) selAll.addEventListener("change",function(){
+          var on=this.checked;
+          rows.forEach(function(r){ if(on) selMap[r._id]=true; else delete selMap[r._id]; });
+          for(var j=0;j<boxes.length;j++) boxes[j].checked=on;
+          refreshBar();
+        });
+        var del=document.getElementById("btnDelSel");
+        if(del) del.addEventListener("click",function(){
+          var ids=Object.keys(selMap).filter(function(id){ return selMap[id]&&store[mod.id].some(function(r){return r._id===id;}); });
+          if(!ids.length) return;
+          confirmDialog("删除所选的 "+ids.length+" 条记录？",mod.name+"：选中的 "+ids.length+" 条记录会被全部删除，删除后不能恢复（除非你之前导出了备份）。",function(){
+            var idSet={}; ids.forEach(function(id){ idSet[id]=1; });
+            store[mod.id]=store[mod.id].filter(function(r){ return !idSet[r._id]; });
+            selMap={};
+            toast("已删除 "+ids.length+" 条记录"); render();
+          });
+        });
+        var clr=document.getElementById("btnClearSel");
+        if(clr) clr.addEventListener("click",function(){ selMap={}; render(); });
+        refreshBar();
+      }
+      /* 疫情操作按钮绑定：标红为疫情 / 调整起始日期 / 取消标红 / 已结案 / 撤销结案（发热、呕吐的监测面板和表格班块共用） */
+      function bindCaseButtons(mod){
+        if(mod.id!=="fever"&&mod.id!=="vomit") return;
+        function bind(attr,fn){
+          var els=root.querySelectorAll("["+attr+"]");
+          for(var i=0;i<els.length;i++) els[i].addEventListener("click",function(){ fn(this.getAttribute(attr),this.getAttribute("data-cls")); });
+        }
+        bind("data-ep-mark",function(mid,cls){ openOutbreakDialog(mid,cls,""); });
+        bind("data-ep-adjust",function(mid,cls){
+          var info=mid==="fever"?feverClusterInfo():vomitClusterInfo();
+          var e=info.byCls[cls];
+          openOutbreakDialog(mid,cls,e&&e.episode?e.episode.start:"");
+        });
+        bind("data-ep-cancel",function(mid,cls){
+          delete outbreaks[mid][cls];
+          toast("已取消标红："+cls+"（恢复按自动标准判定）"); render();
+        });
+        bind("data-ep-close",function(mid,cls){ closeEpisode(mid,cls); });
+        bind("data-ep-reopen",function(mid,cls){
+          var O=outbreaks[mid][cls]; if(!O) return;
+          O.closed=false; O.closedDate="";
+          toast("已撤销结案："+cls+" 这起疫情恢复标红"); render();
+        });
+        bind("data-ep-closeall",function(mid){
+          var info=mid==="fever"?feverClusterInfo():vomitClusterInfo();
+          var targets=info.byClass.filter(function(e){ return e.episode||e.level==="amber"; });
+          if(!targets.length){ toast("目前没有正在提示的班，不用结案"); return; }
+          var noun=mid==="fever"?"发热":"呕吐";
+          var names=targets.map(function(e){ return e.cls; }).join("、");
+          confirmDialog("全部标为已结案？",noun+"监测里正在标红 / 标黄提示的 "+targets.length+" 个班（"+names+"）将全部标为已结案：不再标红 / 标黄，总览提醒里也不再出现，统计数字保留不变。结案之后这些班再有新病例、重新达到聚集标准时，会重新提示。点错了可以在每个班点「撤销结案」恢复。",function(){
+            targets.forEach(function(e){ outbreaks[mid][e.cls]=episodeCloseData(mid,e); });
+            toast("已把 "+targets.length+" 个班全部标为已结案"); render();
+          });
+        });
+      }
+      /* 「标红为疫情」小框：默认起始日期 = 该班尚未结案病例中最早的发生时间，可以改 */
+      function openOutbreakDialog(modId,cls,presetStart){
+        var info=modId==="fever"?feverClusterInfo():vomitClusterInfo();
+        var e=info.byCls[cls];
+        var dateOf=modId==="fever"?feverDateOf:vomitDayOf;
+        var dates=[];
+        store[modId].forEach(function(r){
+          if(normCls(r.cls)!==cls) return;
+          if(modId==="fever"&&!isFeverCase(r)) return;
+          var d=dateOf(r); if(d) dates.push(d);
+        });
+        dates.sort();
+        var def=presetStart||"";
+        if(!def){
+          var from=e&&e.closedSeg?e.closedSeg.end:"";
+          var cand=dates.filter(function(d){ return !from||d>from; });
+          def=cand.length?cand[0]:(dates.length?dates[0]:todayStr());
+        }
+        var noun=modId==="fever"?"发热":"呕吐";
+        dialog.innerHTML="<h2>标红为疫情 · "+esc(cls)+"</h2>"
+          +'<p class="dsub">从起始日期那一天起，这个班的'+noun+'病例都算同一起疫情，整块标红，一直到你点「已结案」为止——就算中间隔了 3 天以上、没达到自动聚集标准，也算同一起。起始日期默认是这个班还没结案的病例里最早的一例，可以改。</p>'
+          +'<div class="form-grid"><div class="field"><label for="epStart">疫情起始日期 <span class="req">*</span></label><input type="date" id="epStart" value="'+esc(def)+'" /></div></div>'
+          +'<div class="ferr" id="epErr"></div>'
+          +'<div class="dactions"><button type="button" class="btn" id="epCancel">取消</button><button type="button" class="btn primary" id="epOk">确认标红</button></div>';
+        overlay.classList.add("open");
+        document.getElementById("epCancel").addEventListener("click",closeDialog);
+        document.getElementById("epOk").addEventListener("click",function(){
+          var v=document.getElementById("epStart").value;
+          if(!v){ document.getElementById("epErr").textContent="先选一个起始日期"; return; }
+          outbreaks[modId][cls]={start:v,manual:true,closed:false,closedDate:"",end:"",kind:"red"};
+          closeDialog();
+          toast(cls+" 已标红为一起疫情（自 "+fmtDate(v)+" 起）");
+          render();
+        });
+        var inp=document.getElementById("epStart"); if(inp) inp.focus();
+      }
+      /* 算出一个班点「已结案」后要存的疫情记录：起始日、纳入的最后一例日期、结案日期（单个结案和全部结案共用） */
+      function episodeCloseData(modId,e){
+        var dateOf=modId==="fever"?feverDateOf:vomitDayOf;
+        var start=e.episode?e.episode.start:(e.eBestStart||e.bestStart);
+        var manual=e.episode?e.episode.manual:false;
+        var kind=e.episode?"red":"amber";
+        var end="";
+        store[modId].forEach(function(r){
+          if(normCls(r.cls)!==e.cls) return;
+          if(modId==="fever"&&!isFeverCase(r)) return;
+          var d=dateOf(r); if(d&&d>=start&&d>end) end=d;
+        });
+        if(!end) end=start;
+        return {start:start,manual:manual,closed:true,closedDate:todayStr(),end:end,kind:kind};
+      }
+      /* 点「已结案」：这起疫情到此结束，记下结案日期和纳入的最后一例日期；之后的新病例不再自动算入 */
+      function closeEpisode(modId,cls){
+        var info=modId==="fever"?feverClusterInfo():vomitClusterInfo();
+        var e=info.byCls[cls]; if(!e) return;
+        outbreaks[modId][cls]=episodeCloseData(modId,e);
+        toast(cls+" 这起疫情已结案，不再标红提示"); render();
+      }
+
+      /* ================= form dialog ================= */
+      var overlay=document.getElementById("overlay"), dialog=document.getElementById("dialogBox");
+      function closeDialog(){ overlay.classList.remove("open"); dialog.innerHTML=""; }
+      overlay.addEventListener("click",function(e){ if(e.target===overlay) closeDialog(); });
+      document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeDialog(); });
+
+      function confirmDialog(title,body,onYes){
+        dialog.innerHTML="<h2>"+esc(title)+"</h2><p class='dsub'>"+esc(body)+"</p>"
+          +'<div class="dactions"><button class="btn" id="cfNo">取消</button><button class="btn primary" id="cfYes">确认</button></div>';
+        overlay.classList.add("open");
+        document.getElementById("cfNo").addEventListener("click",closeDialog);
+        document.getElementById("cfYes").addEventListener("click",function(){ closeDialog(); onYes(); });
+      }
+      function openForm(mod,rec){
+        var isNew=!rec; rec=rec||{};
+        var extraNote="";
+        if(mod.id==="clinic") extraNote="备注（外伤）：外伤填 1，不是外伤留空。";
+        if(mod.id==="inventory") extraNote="总库存由入库减出库自动算出，不用填。";
+        if(mod.id==="fever") extraNote="可返校时间不用填：填好“痊愈时间”后，系统自动按 +48 小时算出（新冠病例另需两次抗原阴性或满 7 天）。";
+        if(mod.id==="vomit") extraNote="可返校时间不用填：填好“症状完全消失时间”后，系统自动按 +72 小时（3 天）算出。";
+        if(mod.id==="infectious") extraNote="可复课日期参考：诺如 / 急性胃肠炎 = 症状消失后 3 天；手足口 / 疱疹性咽峡炎 = 症状消失后 1 周；猩红热 = 隔离 7 天痊愈后；流感样症状 = 症状消失 48 小时后。复课须查验地段保健科复课证明。";
+        var html="<h2>"+(isNew?"新增":"编辑")+" · "+esc(mod.name)+"</h2><p class='dsub'>带 <span style='color:var(--red)'>*</span> 的是必填项。"+extraNote+"</p>";
+        html+='<form id="recForm"><div class="form-grid">';
+        mod.fields.forEach(function(f){
+          if(f.computed) return;
+          var v=rec[f.k]!==undefined?rec[f.k]:((f.type==="date"&&isNew)?todayStr():((f.type==="datetime"&&isNew)?nowLocal():""));
+          if(mod.id==="clinic"&&f.k==="note"&&noteIsOne(v)) v="1";
+          if(f.type==="datetime"&&v&&/^\d{4}-\d{2}-\d{2}$/.test(String(v))) v=String(v)+"T00:00";
+          var full=(f.type==="textarea")?" full":"";
+          html+='<div class="field'+full+'"><label for="ff_'+f.k+'">'+esc(f.label)+(f.req?' <span class="req">*</span>':"")+"</label>";
+          if(f.type==="select"){
+            var isClinicNote=(mod.id==="clinic"&&f.k==="note");
+            html+='<select id="ff_'+f.k+'" name="'+f.k+'"><option value="">'+(isClinicNote?"空（不是外伤）":"请选择")+"</option>";
+            var fopts=f.opts.slice(); if(v&&fopts.indexOf(String(v))<0) fopts.push(String(v));
+            fopts.forEach(function(o){ var lbl=(isClinicNote&&o==="1")?"1（外伤）":o; html+='<option value="'+esc(o)+'"'+(String(v)===o?" selected":"")+">"+esc(lbl)+"</option>"; });
+            html+="</select>";
+          }else if(f.type==="textarea"){
+            html+='<textarea id="ff_'+f.k+'" name="'+f.k+'" placeholder="'+esc(f.ph||"")+'">'+esc(v)+"</textarea>";
+          }else{
+            html+='<input id="ff_'+f.k+'" name="'+f.k+'" type="'+(f.type==="datetime"?"datetime-local":f.type)+'"'+(f.step?' step="'+f.step+'"':"")+' value="'+esc(v)+'" placeholder="'+esc(f.ph||"")+'" />';
+          }
+          if(f.hint) html+='<div class="fhint">'+esc(f.hint)+"</div>";
+          html+="</div>";
+        });
+        html+='</div>'+((mod.id==="fever"||mod.id==="vomit")?'<p class="panel-note" id="backPreview" style="margin:12px 0 0"></p>':"")+'<div class="ferr" id="formErr"></div><div class="dactions"><button type="button" class="btn" id="fmCancel">取消</button><button type="submit" class="btn primary">保存记录</button></div></form>';
+        dialog.innerHTML=html;
+        overlay.classList.add("open");
+        document.getElementById("fmCancel").addEventListener("click",closeDialog);
+        document.getElementById("recForm").addEventListener("submit",function(e){
+          e.preventDefault();
+          var out={}, missing=[];
+          mod.fields.forEach(function(f){
+            if(f.computed) return;
+            var el=document.getElementById("ff_"+f.k);
+            out[f.k]=el?el.value.trim():"";
+            if(f.req&&!out[f.k]) missing.push(f.label);
+          });
+          if(mod.id==="clinic"&&noteIsOne(out.note)) out.note="1";
+          if(missing.length){
+            document.getElementById("formErr").textContent="还差必填项："+missing.join("、");
+            return;
+          }
+          if(isNew){ out._id=uid(); out._demo=false; store[mod.id].unshift(out); }
+          else{ mod.fields.forEach(function(f){ if(!f.computed) rec[f.k]=out[f.k]; }); }
+          closeDialog(); toast(isNew?"已新增一条"+mod.name:"已保存修改"); render();
+        });
+        var pv=document.getElementById("backPreview");
+        if(pv){
+          var srcId=mod.id==="fever"?"ff_recover":"ff_goneTime", hrs=mod.id==="fever"?48:72;
+          var srcLabel=mod.id==="fever"?"痊愈时间":"症状完全消失时间";
+          var updPv=function(){ var el=document.getElementById(srcId); var val=el?el.value:""; pv.textContent=val?("最早可返校时间："+fmtDateTime(addHours(val,hrs))+"（"+(mod.id==="fever"?"痊愈后 48 小时":"症状完全消失后 72 小时 / 3 天")+"）"):("填好“"+srcLabel+"”后，这里会自动算出最早可返校时间。"); };
+          var srcEl=document.getElementById(srcId);
+          if(srcEl){ srcEl.addEventListener("input",updPv); srcEl.addEventListener("change",updPv); }
+          updPv();
+        }
+        var first=dialog.querySelector("input,select,textarea"); if(first) first.focus();
+      }
+
+      /* ================= export / import ================= */
+      function download(name,content,type){
+        var blob=new Blob([content],{type:type});
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement("a"); a.href=url; a.download=name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){URL.revokeObjectURL(url); a.remove();},400);
+      }
+      function exportCsv(mod){
+        var rows=filteredRows(mod);
+        var hasSeq=(mod.id==="clinic"||mod.id==="fever"||mod.id==="vomit");
+        var head=(hasSeq?["序号"]:[]).concat(mod.fields.map(function(f){return f.label;}));
+        var lines=[head.join(",")];
+        rows.forEach(function(r,ri){
+          lines.push((hasSeq?[String(ri+1)]:[]).concat(mod.fields.map(function(f){
+            var v=r[f.k]||"";
+            if(mod.id==="fever"&&f.k==="expectBack") v=feverCanBack(r);
+            if(mod.id==="vomit"&&f.k==="canBack") v=vomitCanBack(r);
+            if(f.type==="datetime") v=String(v).replace("T"," ");
+            if(mod.id==="inventory"&&f.k==="stock") v=String(stockOf(r));
+            if(mod.id==="checkup"&&f.k==="weight"&&bmiOf(r)) v=v+"（BMI "+bmiOf(r)+"）";
+            v=String(v).replace(/"/g,'""');
+            return /[",\n]/.test(v)?'"'+v+'"':v;
+          })).join(","));
+        });
+        download(mod.name+"_"+todayStr()+".csv","﻿"+lines.join("\r\n"),"text/csv;charset=utf-8");
+        toast("已导出 "+rows.length+" 条，可用 Excel / WPS 打开");
+      }
+      function exportBackup(){
+        var data={app:"校医工作系统",exportedAt:new Date().toISOString(),store:store,closedCases:closedCases,outbreaks:outbreaks};
+        download("校医工作备份_"+todayStr()+".json",JSON.stringify(data,null,2),"application/json");
+        toast("备份文件已导出，存到自己电脑里");
+      }
+      document.getElementById("fileInput").addEventListener("change",function(){
+        var file=this.files[0]; this.value="";
+        if(!file) return;
+        var reader=new FileReader();
+        reader.onload=function(){
+          try{
+            var data=JSON.parse(reader.result);
+            if(!data||!data.store) throw new Error("bad");
+            MODULES.forEach(function(m){
+              if(Array.isArray(data.store[m.id])){
+                store[m.id]=data.store[m.id].map(function(r){ if(!r._id) r._id=uid(); return r; });
+              }
+            });
+            if(data.closedCases){ ["fever","vomit"].forEach(function(k){ if(data.closedCases[k]&&typeof data.closedCases[k]==="object") closedCases[k]=data.closedCases[k]; }); }
+            if(data.outbreaks){ ["fever","vomit"].forEach(function(k){ if(data.outbreaks[k]&&typeof data.outbreaks[k]==="object"){ var oo={}; Object.keys(data.outbreaks[k]).forEach(function(c){ oo[normCls(c)]=data.outbreaks[k][c]; }); outbreaks[k]=oo; } }); }
+            MODULES.forEach(function(m){ store[m.id].forEach(function(r){ if(typeof r.cls==="string") r.cls=normCls(r.cls); }); });
+            store.clinic.forEach(function(r){ if(noteIsOne(r.note)) r.note="1"; });
+            migrateClosedCases();
+            toast("备份已导入"); currentView="dashboard"; render();
+          }catch(e){ toast("这个文件读不了，请选之前导出的备份文件"); }
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById("btnBackupSide").addEventListener("click",exportBackup);
+      document.getElementById("btnImportSide").addEventListener("click",function(){document.getElementById("fileInput").click();});
+      document.getElementById("menuToggle").addEventListener("click",function(){
+        var nav=document.getElementById("mainNav"), foot=document.getElementById("sideFoot");
+        var open=nav.classList.toggle("open"); foot.classList.toggle("open",open);
+        this.setAttribute("aria-expanded",open?"true":"false");
+      });
+
+      /* ================= render ================= */
+      function render(){
+        renderNav();
+        if(currentView==="dashboard") renderDashboard();
+        else renderModule(modById(currentView));
+        saveLocal();
+      }
+      migrateClosedCases();
+      store.clinic.forEach(function(r){ if(noteIsOne(r.note)) r.note="1"; });
+      render();
+    </script>
+    <script>
+      "use strict";
+      /* ================= 从表格导入（.xlsx / .csv） =================
+         全程只在这台电脑的浏览器里解析：xlsx 用浏览器自带的 DecompressionStream 解开 zip 包，
+         再读里面的工作表 XML；csv 直接读文本（兼容 WPS 另存的 GBK 编码）。不联网、不上传。
+         按表头名称对列（列顺序可不同），对不上的列在预览里明说；导入前先预览，确认后才追加。 */
+
+      /* ---------- 表头归一与别名 ---------- */
+      function normHead(s){
+        return String(s===null||s===undefined?"":s)
+          .replace(/[\s　]/g,"")
+          .replace(/（/g,"(").replace(/）/g,")")
+          .replace(/：/g,":").replace(/／/g,"/")
+          .toLowerCase();
+      }
+      function stripParen(label){ return String(label||"").replace(/[（(][^（）()]*[）)]/g,""); }
+      var IMPORT_ALIASES={
+        name:["姓名","学生姓名","患者姓名","患儿姓名"],
+        cls:["班级","年级班级","所在班级"],
+        date:["日期","登记日期","记录日期","接诊日期"],
+        onset:["发生时间","发病时间","症状开始时间","发病日期","起病时间","症状出现时间"],
+        recover:["痊愈时间","恢复时间"],
+        goneTime:["症状完全消失时间","症状消失时间","痊愈时间"],
+        backTime:["返校时间","实际返校时间"],
+        backDate:["实际复课日期","复课日期","实际返校日期"],
+        reportTime:["报告时间","报告日期"],
+        visitTime:["就诊时间","就医时间"],
+        hospital:["就诊医院","医院","报告医院","就医医院"],
+        diagnosis:["诊断","诊断结果"],
+        symptom:["症状","目前症状","主要症状"],
+        isFever:["是否发热","发热"],
+        isVisit:["是否就医","就医"],
+        absenceType:["缺勤类型","缺勤原因"],
+        disease:["疾病名称","疾病","病名"],
+        expiry:["有效期","有效期至","到期日期","失效日期"],
+        inQty:["入库数量","入库"],
+        outQty:["出库数量","出库"],
+        stock:["总库存","库存","库存数量"],
+        isoDate:["隔离日期","隔离时间"],
+        form:["隔离形式","形式"],
+        reason:["原因","隔离原因"],
+        topic:["活动主题","主题"],
+        audience:["培训对象","对象"],
+        content:["会议内容","培训内容","内容"],
+        attendees:["参会人员","参加人员","参会人"],
+        place:["地点","培训地点"],
+        checker:["检查人","督查人"],
+        should:["应到人数","应到"],
+        actual:["实到人数","实到"],
+        sick:["因病缺勤","因病缺勤人数"],
+        leave:["因事缺勤","因事缺勤人数"],
+        feverN:["发热人数"],
+        abnormal:["异常情况","异常项","异常"],
+        height:["身高","身高(cm)"],
+        weight:["体重","体重(kg)"],
+        eyeL:["视力(左)","左眼视力","左视力"],
+        eyeR:["视力(右)","右眼视力","右视力"],
+        teeth:["龋齿","龋齿(颗)"],
+        chronic:["慢性病"],
+        allergy:["过敏源","过敏史","过敏"],
+        told:["是否告知家长","告知家长"],
+        identity:["参保身份","身份"],
+        status:["参保状态"],
+        payStatus:["缴费状态"],
+        parentName:["家长姓名","家长"],
+        phone:["联系电话","电话","家长电话"],
+        address:["现住详细地址","现住址","家庭住址","地址"],
+        pathoClass:["病理分类","病例分类"],
+        immune:["相关免疫史","免疫史"],
+        diagTime:["诊断时间","诊断日期"],
+        sampling:["采样情况","采样"],
+        goneDate:["症状消失日期","症状消失时间"],
+        measures:["防疫措施","防控措施","措施"],
+        suspend:["班级是否停课","是否停课"],
+        backProof:["复课证明","复课证明(地段保健科)"],
+        maxTemp:["最高体温"],
+        curTemp:["目前体温","当前体温"],
+        period:["检查时段","时段"],
+        count:["做操人数","参与人数","人数"],
+        score:["规范评分","评分","得分"],
+        problem:["存在问题","问题"],
+        target:["对象","宣教对象"],
+        owner:["主讲/负责人","负责人","主讲"],
+        unit:["单位"],
+        restock:["待补充","是否待补充"],
+        note:["备注"],
+        course:["经过"],
+        treat:["治疗","处理","处置"],
+        escort:["陪诊老师","陪同老师"],
+        sex:["性别"],
+        age:["年龄"],
+        inSchool:["是否在校内发生","校内发生"],
+        fluLike:["流感样病例","是否流感样病例"]
+      };
+      /* 表头文字 -> 字段：先精确对标签，再对去掉括号说明的标签，最后对别名；先到先得不覆盖 */
+      function fieldCandidates(mod){
+        var map={}, strippedCount={}, i, f, s;
+        mod.fields.forEach(function(x){ var t=normHead(stripParen(x.label)); strippedCount[t]=(strippedCount[t]||0)+1; });
+        function put(h,field){ if(h&&!map[h]) map[h]=field; }
+        mod.fields.forEach(function(x){ put(normHead(x.label),x); });
+        mod.fields.forEach(function(x){ var t=normHead(stripParen(x.label)); if(strippedCount[t]===1) put(t,x); });
+        mod.fields.forEach(function(x){ (IMPORT_ALIASES[x.k]||[]).forEach(function(a){ put(normHead(a),x); }); });
+        return map;
+      }
+      function headerScore(row,cand){
+        var s=0;
+        row.forEach(function(c){
+          var h=normHead(c);
+          if(h&&(cand[h]||h==="序号"||h==="编号")) s++;
+        });
+        return s;
+      }
+
+      /* ---------- 日期 / 时间容错解析 ---------- */
+      function excelSerialParts(n){
+        var ms=Math.round((n-25569)*86400000);
+        var d=new Date(ms);
+        return {
+          date:d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate()),
+          time:pad(d.getUTCHours())+":"+pad(d.getUTCMinutes()),
+          hasTime:(d.getUTCHours()||d.getUTCMinutes()||d.getUTCSeconds())?true:false
+        };
+      }
+      function serialCellStr(n){
+        if(n>0&&n<1){ var mins=Math.round(n*1440); return pad(Math.floor(mins/60)%24)+":"+pad(mins%60); }
+        var p=excelSerialParts(n);
+        return p.hasTime?(p.date+"T"+p.time):p.date;
+      }
+      function convDateByType(o,type){
+        if(type==="date") return {v:o.date,warn:false};
+        if(type==="time") return o.hasTime?{v:o.time,warn:false}:{v:"",warn:true};
+        return {v:o.hasTime?(o.date+"T"+o.time):o.date,warn:false};
+      }
+      /* 认得出返回 {v:标准值}；认不出返回 {warn:true}，调用方保留原文 */
+      function parseDateVal(raw,type){
+        var s=String(raw===null||raw===undefined?"":raw).trim();
+        if(!s) return {v:"",warn:false};
+        s=s.replace(/：/g,":");
+        if(/^\d+(\.\d+)?$/.test(s)){
+          var num=parseFloat(s);
+          if(num>=20000&&num<=80000) return convDateByType(excelSerialParts(num),type);
+          if(/^\d{8}$/.test(s)){
+            var y8=s.slice(0,4), mo8=parseInt(s.slice(4,6),10), dy8=parseInt(s.slice(6,8),10);
+            if(mo8>=1&&mo8<=12&&dy8>=1&&dy8<=31) return convDateByType({date:y8+"-"+pad(mo8)+"-"+pad(dy8),time:"",hasTime:false},type);
+            return {v:"",warn:true};
+          }
+          if(type!=="time"&&s.indexOf(".")>0){ /* 9.20 这种只写月.日的，按今年算 */
+            var dp=s.split("."), dmo=parseInt(dp[0],10), ddy=parseInt(dp[1],10);
+            if(dp[1].length<=2&&dmo>=1&&dmo<=12&&ddy>=1&&ddy<=31) return convDateByType({date:new Date().getFullYear()+"-"+pad(dmo)+"-"+pad(ddy),time:"",hasTime:false},type);
+          }
+          return {v:"",warn:true};
+        }
+        var m=s.match(/(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})日?(?:[T\s]+(\d{1,2}):(\d{2})(?::\d{2})?)?/);
+        if(!m){
+          var m2=s.match(/(\d{1,2})\s*[.月]\s*(\d{1,2})日?(?:[T\s]+(\d{1,2}):(\d{2}))?/);
+          if(m2) m=[m2[0],String(new Date().getFullYear()),m2[1],m2[2],m2[3],m2[4]];
+        }
+        if(m){
+          var mo=parseInt(m[2],10), dy=parseInt(m[3],10);
+          if(mo<1||mo>12||dy<1||dy>31) return {v:"",warn:true};
+          var hasTime=m[4]!==undefined&&m[4]!=="";
+          return convDateByType({date:m[1]+"-"+pad(mo)+"-"+pad(dy),time:hasTime?(pad(parseInt(m[4],10))+":"+pad(parseInt(m[5],10))):"",hasTime:hasTime},type);
+        }
+        var tm=s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+        if(tm&&type==="time") return {v:pad(parseInt(tm[1],10))+":"+pad(parseInt(tm[2],10)),warn:false};
+        return {v:"",warn:true};
+      }
+
+      /* ---------- CSV 解析（UTF-8 读不出时按 GBK 再读，兼容 WPS 另存） ---------- */
+      function decodeText(buf){
+        var u8=new Uint8Array(buf);
+        var t=new TextDecoder("utf-8").decode(u8);
+        if(t.indexOf("�")>=0){ try{ t=new TextDecoder("gbk").decode(u8); }catch(e){} }
+        return t;
+      }
+      function parseCsvGrid(text){
+        text=String(text||"").replace(/^﻿/,"");
+        var firstLine=text.split(/\r?\n/)[0]||"";
+        var delim=(firstLine.split("\t").length>firstLine.split(",").length)?"\t":",";
+        var rows=[], row=[], cur="", inQ=false, i, ch;
+        for(i=0;i<text.length;i++){
+          ch=text[i];
+          if(inQ){
+            if(ch==='"'){ if(text[i+1]==='"'){ cur+='"'; i++; } else inQ=false; }
+            else cur+=ch;
+          }else if(ch==='"'){ inQ=true; }
+          else if(ch===delim){ row.push(cur); cur=""; }
+          else if(ch==="\n"){ row.push(cur); cur=""; rows.push(row); row=[]; }
+          else if(ch!=="\r"){ cur+=ch; }
+        }
+        if(cur!==""||row.length){ row.push(cur); rows.push(row); }
+        return rows;
+      }
+
+      /* ---------- XLSX 解析：解 zip + 读工作表 XML ---------- */
+      function inflateRaw(u8){
+        if(typeof DecompressionStream==="undefined") return Promise.reject(new Error("这个浏览器不支持直接读 xlsx，请把表格另存为 .csv 再导入"));
+        var stream=new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        return new Response(stream).arrayBuffer().then(function(ab){ return new Uint8Array(ab); });
+      }
+      function zipEntries(buf){
+        var bytes=new Uint8Array(buf), view=new DataView(buf), entries={}, eocd=-1, i, n;
+        for(i=bytes.length-22;i>=0&&i>bytes.length-22-70000;i--){ if(view.getUint32(i,true)===0x06054b50){ eocd=i; break; } }
+        if(eocd<0) throw new Error("这不是一个有效的 .xlsx 文件");
+        var count=view.getUint16(eocd+10,true), off=view.getUint32(eocd+16,true);
+        for(n=0;n<count;n++){
+          if(view.getUint32(off,true)!==0x02014b50) break;
+          var method=view.getUint16(off+10,true), csize=view.getUint32(off+20,true);
+          var nlen=view.getUint16(off+28,true), elen=view.getUint16(off+30,true), clen=view.getUint16(off+32,true);
+          var name=new TextDecoder("utf-8").decode(bytes.subarray(off+46,off+46+nlen));
+          var lho=view.getUint32(off+42,true);
+          var lnlen=view.getUint16(lho+26,true), lelen=view.getUint16(lho+28,true);
+          var start=lho+30+lnlen+lelen;
+          entries[name]={method:method,data:bytes.subarray(start,start+csize)};
+          off+=46+nlen+elen+clen;
+        }
+        return entries;
+      }
+      function zipText(entries,name){
+        var e=entries[name]; if(!e) return Promise.resolve(null);
+        if(e.method===0) return Promise.resolve(new TextDecoder("utf-8").decode(e.data));
+        if(e.method===8) return inflateRaw(e.data).then(function(u8){ return new TextDecoder("utf-8").decode(u8); });
+        return Promise.resolve(null);
+      }
+      function elsByTag(el,name){
+        var r=null;
+        try{ r=el.getElementsByTagNameNS("*",name); }catch(e){}
+        if(!r||!r.length) r=el.getElementsByTagName(name);
+        return r;
+      }
+      function nodeText(el){
+        var ts=elsByTag(el,"t"), out="";
+        for(var i=0;i<ts.length;i++) out+=ts[i].textContent;
+        return out;
+      }
+      function sharedStrings(xmlText){
+        if(!xmlText) return [];
+        var doc=new DOMParser().parseFromString(xmlText,"text/xml");
+        var sis=elsByTag(doc,"si"), out=[];
+        for(var i=0;i<sis.length;i++) out.push(nodeText(sis[i]));
+        return out;
+      }
+      function buildDateStyleFn(stylesText){
+        var dateIds={14:1,15:1,16:1,17:1,18:1,19:1,20:1,21:1,22:1,27:1,28:1,29:1,30:1,31:1,32:1,33:1,34:1,35:1,36:1,45:1,46:1,47:1,50:1,57:1};
+        var custom={}, xfs=[];
+        if(stylesText){
+          var doc=new DOMParser().parseFromString(stylesText,"text/xml");
+          var fmts=elsByTag(doc,"numFmt");
+          for(var i=0;i<fmts.length;i++) custom[fmts[i].getAttribute("numFmtId")]=fmts[i].getAttribute("formatCode")||"";
+          var cx=elsByTag(doc,"cellXfs")[0];
+          if(cx){
+            var list=elsByTag(cx,"xf");
+            for(var j=0;j<list.length;j++) xfs.push(parseInt(list[j].getAttribute("numFmtId")||"0",10));
+          }
+        }
+        return function(sIdx){
+          if(sIdx===null||sIdx===undefined||sIdx==="") return false;
+          var id=xfs[parseInt(sIdx,10)];
+          if(id===undefined) return false;
+          if(dateIds[id]) return true;
+          var code=custom[id]; if(!code) return false;
+          var clean=code.replace(/"[^"]*"/g,"").replace(/\[[^\]]*\]/g,"").replace(/\\./g,"");
+          return /(y|d|h|年|月|日)/i.test(clean);
+        };
+      }
+      function firstSheetPath(entries,wbText,relsText){
+        var keys=Object.keys(entries).filter(function(n){ return /^xl\/worksheets\/[^\/]+\.xml$/.test(n); }).sort();
+        if(wbText&&relsText){
+          var sm=/<sheet[^>]*?r:id="([^"]+)"/.exec(wbText);
+          if(sm){
+            var rels={}, rm, re=/<Relationship\b[^>]*>/g;
+            while((rm=re.exec(relsText))){
+              var idm=/Id="([^"]+)"/.exec(rm[0]), tgm=/Target="([^"]+)"/.exec(rm[0]);
+              if(idm&&tgm) rels[idm[1]]=tgm[1];
+            }
+            var target=rels[sm[1]];
+            if(target){
+              var p=target.charAt(0)==="/"?target.slice(1):("xl/"+target.replace(/^\.\//,""));
+              if(entries[p]) return p;
+            }
+          }
+        }
+        return keys[0]||null;
+      }
+      function colIndexOf(ref){
+        var m=/^([A-Z]+)/i.exec(ref||""); if(!m) return 0;
+        var n=0, s=m[1].toUpperCase();
+        for(var i=0;i<s.length;i++) n=n*26+(s.charCodeAt(i)-64);
+        return n-1;
+      }
+      function cellText(c,shared,isDateStyle){
+        var t=c.getAttribute("t");
+        if(t==="inlineStr"){ var isEl=elsByTag(c,"is")[0]; return isEl?nodeText(isEl):""; }
+        var vEl=elsByTag(c,"v")[0];
+        var v=vEl?vEl.textContent:"";
+        if(t==="s"){ var idx=parseInt(v,10); return shared[idx]!==undefined?shared[idx]:""; }
+        if(v===""||v===null||v===undefined) return "";
+        if(isDateStyle(c.getAttribute("s"))&&/^-?\d+(\.\d+)?$/.test(v)) return serialCellStr(parseFloat(v));
+        return v;
+      }
+      function sheetGrid(xmlText,shared,isDateStyle){
+        var doc=new DOMParser().parseFromString(xmlText,"text/xml");
+        var rowEls=elsByTag(doc,"row"), grid=[];
+        for(var i=0;i<rowEls.length;i++){
+          var cells=elsByTag(rowEls[i],"c"), vals={}, maxC=-1;
+          for(var j=0;j<cells.length;j++){
+            var ci=colIndexOf(cells[j].getAttribute("r"));
+            vals[ci]=cellText(cells[j],shared,isDateStyle);
+            if(ci>maxC) maxC=ci;
+          }
+          var row=[];
+          for(var k=0;k<=maxC;k++) row.push(vals[k]!==undefined?vals[k]:"");
+          grid.push(row);
+        }
+        return grid;
+      }
+      function parseXlsxGrid(buf){
+        var entries=zipEntries(buf);
+        return zipText(entries,"xl/sharedStrings.xml").then(function(ssText){
+          var shared=sharedStrings(ssText);
+          return zipText(entries,"xl/styles.xml").then(function(stylesText){
+            var isDateStyle=buildDateStyleFn(stylesText);
+            return zipText(entries,"xl/workbook.xml").then(function(wbText){
+              return zipText(entries,"xl/_rels/workbook.xml.rels").then(function(relsText){
+                var path=firstSheetPath(entries,wbText,relsText);
+                if(!path) throw new Error("表格里找不到工作表");
+                return zipText(entries,path).then(function(sheetText){
+                  if(!sheetText) throw new Error("工作表读取失败");
+                  return sheetGrid(sheetText,shared,isDateStyle);
+                });
+              });
+            });
+          });
+        });
+      }
+
+      /* ---------- 行转换、归一、查重 ---------- */
+      function convertRow(mod,colMap,row,warnList,rowNo){
+        var rec={};
+        for(var i=0;i<colMap.length;i++){
+          var cm=colMap[i];
+          if(!cm||cm.kind!=="field") continue;
+          var raw=row[i]!==undefined?String(row[i]).trim():"";
+          if(raw==="") continue;
+          var f=cm.field;
+          if((f.type==="date"||f.type==="datetime")&&raw.indexOf("聚集")>=0) continue; /* 合并单元格里的聚集说明不是日期 */
+          if(f.type==="date"||f.type==="datetime"||f.type==="time"){
+            var pr=parseDateVal(raw,f.type);
+            if(pr.warn){ rec[f.k]=raw; warnList.push({row:rowNo,col:f.label,val:raw}); }
+            else if(pr.v) rec[f.k]=pr.v;
+          }else if(mod.id==="clinic"&&f.k==="note"&&noteIsOne(raw)){
+            rec[f.k]="1"; /* 门诊备注：全角１、带空格的 1、表格里的数字 1，导入后统一存成 1 */
+          }else{
+            rec[f.k]=raw;
+          }
+        }
+        return rec;
+      }
+      function normalizeClassValue(mod,rec){
+        var f=fieldOf(mod,"cls");
+        if(!f||f.type!=="select"||!rec.cls) return;
+        var v=String(rec.cls).trim();
+        if(f.opts.indexOf(v)<0){
+          var m=v.match(/(\d+)\s*班/);
+          if(m){
+            if(mod.id==="clinic"){ rec.cls=m[1]+"班"; if(!rec.grade) rec.grade="六年级"; }
+            else{
+              var full="六年级"+m[1]+"班";
+              if(f.opts.indexOf(full)>=0) rec.cls=full;
+            }
+          }
+        }
+        /* 最后统一规范化：六年5班 / 六年级五班 / 全角数字 / 多空格都变成标准名，同一个班导入后合成一块 */
+        if(mod.id!=="clinic") rec.cls=normCls(rec.cls);
+      }
+      function normalizeIsoForm(rec){
+        if(!rec.form) return;
+        if(rec.form.indexOf("校内")>=0) rec.form="校内隔离";
+        else if(rec.form.indexOf("线上")>=0&&rec.form!=="线上教学"&&rec.form!=="线上隔离") rec.form="线上教学";
+      }
+      function fillDateKey(mod,rec){
+        if(rec[mod.dateKey]) return;
+        var order=["onset","date","reportTime","diagTime","visitTime"];
+        for(var i=0;i<order.length;i++){
+          var k=order[i];
+          if(k!==mod.dateKey&&rec[k]&&/^\d{4}-\d{2}-\d{2}/.test(String(rec[k]))){ rec[mod.dateKey]=String(rec[k]).slice(0,10); return; }
+        }
+      }
+      function importDupKey(mod,rec){
+        var dk=String(rec[mod.dateKey]||"").slice(0,10);
+        if(mod.id==="inventory") return rec.name?("inv|"+rec.name+"|"+String(rec.expiry||"").slice(0,10)):"";
+        if(mod.id==="isolation") return rec.cls?("iso|"+rec.cls+"|"+(rec.isoDate||"")):"";
+        if(mod.id==="morning"||mod.id==="eye") return rec.cls?("chk|"+mod.id+"|"+rec.cls+"|"+dk):"";
+        var nm=rec.name||rec.topic||rec.audience||"";
+        if(!nm&&!rec.cls) return "";
+        if(!dk) return "";
+        return mod.id+"|"+(rec.cls||"")+"|"+nm+"|"+dk;
+      }
+
+      /* ---------- 导入预览 ---------- */
+      var sheetTargetMod=null;
+      function cleanupWide(){ dialog.style.maxWidth=""; }
+      overlay.addEventListener("click",function(){ setTimeout(cleanupWide,0); });
+      document.addEventListener("keydown",function(e){ if(e.key==="Escape") cleanupWide(); });
+
+      function showImportPreview(mod,grid,fname){
+        var cand=fieldCandidates(mod);
+        var hi=-1, hs=0, i, j;
+        for(i=0;i<grid.length&&i<12;i++){
+          var sc=headerScore(grid[i],cand);
+          if(sc>hs){ hs=sc; hi=i; }
+        }
+        if(hi<0||hs<2){ toast("没找到表头行：请确认表格里有「日期、班级、姓名」这样的列名，或先下载导入模板对照"); return; }
+        var header=grid[hi], colMap=[], usedField={};
+        for(j=0;j<header.length;j++){
+          var h=normHead(header[j]);
+          if(!h){ colMap.push(null); continue; }
+          if(h==="序号"||h==="编号"){ colMap.push({kind:"seq"}); continue; }
+          var f=cand[h];
+          if(!f){ colMap.push({kind:"unmatched"}); continue; }
+          if(f.computed){ colMap.push({kind:"computed",field:f}); continue; }
+          if(usedField[f.k]){ colMap.push({kind:"dup",field:f}); continue; }
+          usedField[f.k]=1;
+          colMap.push({kind:"field",field:f});
+        }
+        var nameCol=-1;
+        for(j=0;j<colMap.length;j++) if(colMap[j]&&colMap[j].kind==="field"&&colMap[j].field.k==="name") nameCol=j;
+
+        var accepted=[], dupRecs=[], problems=[], warns=[];
+        var nEmpty=0, nHeader=0, nNote=0;
+        var existingKeys={}, batchKeys={};
+        store[mod.id].forEach(function(r){ var k=importDupKey(mod,r); if(k) existingKeys[k]=1; });
+        for(i=hi+1;i<grid.length;i++){
+          var row=grid[i];
+          var nonEmpty=row.filter(function(c){ return String(c||"").trim()!==""; });
+          if(nonEmpty.length===0){ nEmpty++; continue; }
+          if(headerScore(row,cand)>=3){ nHeader++; continue; }
+          var joined=nonEmpty.join(" ");
+          var nameVal=nameCol>=0?String(row[nameCol]||"").trim():"";
+          if(joined.indexOf("聚集")>=0&&!nameVal){ nNote++; continue; }
+          if(nonEmpty.length===1){
+            var onlyVal=nonEmpty[0], onlyIdx=-1;
+            for(j=0;j<row.length;j++) if(String(row[j]||"").trim()===onlyVal){ onlyIdx=j; break; }
+            if(onlyIdx<0||!colMap[onlyIdx]||colMap[onlyIdx].kind!=="field"){ nNote++; continue; }
+          }
+          var rec=convertRow(mod,colMap,row,warns,i+1);
+          normalizeClassValue(mod,rec);
+          if(mod.id==="isolation") normalizeIsoForm(rec);
+          fillDateKey(mod,rec);
+          var missing=[];
+          mod.fields.forEach(function(x){ if(x.req&&!x.computed&&String(rec[x.k]||"").trim()==="") missing.push(x.label); });
+          if(missing.length){ problems.push({row:i+1,missing:missing}); continue; }
+          var dk=importDupKey(mod,rec);
+          if(dk&&(existingKeys[dk]||batchKeys[dk])){ dupRecs.push(rec); continue; }
+          if(dk) batchKeys[dk]=1;
+          accepted.push(rec);
+        }
+
+        var totalRows=accepted.length+dupRecs.length+problems.length;
+        var html="<h2>从表格导入 · "+esc(mod.name)+"</h2>"
+          +'<p class="dsub">文件：'+esc(fname)+'。导入只会往现有记录后面追加，不改动、不覆盖已有记录。文件只在这台电脑上读取，不会上传到任何地方。</p>';
+        html+='<p style="margin:0 0 4px">共找到 <b>'+totalRows+'</b> 条记录行：将导入 <b>'+accepted.length+'</b> 条'
+          +(dupRecs.length?('，重复 <b>'+dupRecs.length+'</b> 条（默认跳过）'):"")
+          +(problems.length?('，信息不全跳过 <b>'+problems.length+'</b> 条'):"")
+          +'。</p>';
+        var skipBits=[];
+        if(nEmpty) skipBits.push("空行 "+nEmpty);
+        if(nHeader) skipBits.push("重复的表头行 "+nHeader);
+        if(nNote) skipBits.push("聚集说明 / 标题行 "+nNote);
+        if(skipBits.length) html+='<p class="dsub" style="margin:0 0 4px">已自动跳过：'+esc(skipBits.join("、"))+'。</p>';
+
+        html+='<div class="imp-sec">列是怎么对上的</div><table class="imp-map"><thead><tr><th>表格里的列</th><th>对应到系统</th></tr></thead><tbody>';
+        var anyUnmatched=false;
+        for(j=0;j<header.length;j++){
+          var htxt=String(header[j]||"").trim();
+          if(!htxt) continue;
+          var cm2=colMap[j];
+          if(!cm2||cm2.kind==="unmatched"){ anyUnmatched=true; html+='<tr class="imp-warnrow"><td>'+esc(htxt)+'</td><td><span class="imp-warntxt">这一列没对上，导入时不会带进来</span></td></tr>'; }
+          else if(cm2.kind==="seq") html+="<tr><td>"+esc(htxt)+"</td><td>序号由系统自动编号，已忽略</td></tr>";
+          else if(cm2.kind==="computed") html+="<tr><td>"+esc(htxt)+"</td><td>「"+esc(cm2.field.label)+"」由系统自动计算，已忽略，导入后按系统算的为准</td></tr>";
+          else if(cm2.kind==="dup") html+="<tr><td>"+esc(htxt)+"</td><td>和前面一列重复（都对到「"+esc(cm2.field.label)+"」），已忽略</td></tr>";
+          else html+="<tr><td>"+esc(htxt)+"</td><td>→ "+esc(cm2.field.label)+"</td></tr>";
+        }
+        html+="</tbody></table>";
+        if(anyUnmatched) html+='<p class="dsub" style="margin:4px 0 0">没对上的列不会丢数据也不会报错，只是这次不导入；想导入的话，把表格里的列名改成系统里的列名再导一次就行。</p>';
+
+        if(warns.length){
+          html+='<div class="imp-sec">日期没认出来的地方（已按原文导入，之后可以再改）</div><ul class="imp-list">';
+          warns.slice(0,12).forEach(function(w){
+            html+="<li>第 "+w.row+" 行「"+esc(w.col)+"」：<span class='imp-warntxt'>“"+esc(w.val)+"”</span></li>";
+          });
+          if(warns.length>12) html+="<li>……还有 "+(warns.length-12)+" 处</li>";
+          html+="</ul>";
+        }
+        if(problems.length){
+          html+='<div class="imp-sec">信息不全、已跳过的记录</div><ul class="imp-list">';
+          problems.slice(0,10).forEach(function(p){
+            html+="<li>第 "+p.row+" 行：缺 "+esc(p.missing.join("、"))+"</li>";
+          });
+          if(problems.length>10) html+="<li>……还有 "+(problems.length-10)+" 条</li>";
+          html+="</ul>";
+        }
+        if(dupRecs.length){
+          html+='<label class="imp-check"><input type="checkbox" id="impDupChk" /><span>把重复的 '+dupRecs.length+' 条也一起导入（同班级 + 姓名 + 日期相同的算重复，默认跳过）</span></label>';
+        }
+        if(accepted.length||dupRecs.length){
+          var prevCols=mod.cols.slice(0,5);
+          html+='<div class="imp-sec">先看几条对不对</div><div class="imp-prevbox"><table><thead><tr>';
+          prevCols.forEach(function(k){ html+="<th>"+esc(labelOf(mod,k))+"</th>"; });
+          html+="</tr></thead><tbody>";
+          accepted.slice(0,6).forEach(function(r){
+            html+="<tr>";
+            prevCols.forEach(function(k){ html+="<td>"+esc(r[k]!==undefined&&r[k]!==""?String(r[k]):"—")+"</td>"; });
+            html+="</tr>";
+          });
+          html+="</tbody></table></div>";
+        }else{
+          html+='<p class="imp-warntxt" style="margin-top:14px">没有可以直接导入的记录，看看上面是列没对上还是信息不全，改好表格再导一次。</p>';
+        }
+        html+='<div class="dactions"><button type="button" class="btn" id="impCancel">取消</button>'
+          +'<button type="button" class="btn primary" id="impOk">确认导入（'+accepted.length+' 条）</button></div>';
+        dialog.innerHTML=html;
+        dialog.style.maxWidth="880px";
+        overlay.classList.add("open");
+        document.getElementById("impCancel").addEventListener("click",function(){ cleanupWide(); closeDialog(); });
+        var chk=document.getElementById("impDupChk");
+        if(chk) chk.addEventListener("change",function(){
+          var n=accepted.length+(this.checked?dupRecs.length:0);
+          document.getElementById("impOk").textContent="确认导入（"+n+" 条）";
+        });
+        document.getElementById("impOk").addEventListener("click",function(){
+          var recs=accepted.slice();
+          if(chk&&chk.checked) recs=recs.concat(dupRecs);
+          if(!recs.length){ toast("没有可导入的记录"); return; }
+          recs.forEach(function(r){ r._id=uid(); r._demo=false; store[mod.id].push(r); });
+          cleanupWide(); closeDialog();
+          toast("已导入 "+recs.length+" 条到「"+mod.name+"」，已自动保存");
+          render();
+        });
+      }
+
+      /* ---------- 入口：选文件、下载模板 ---------- */
+      function openSheetImport(mod){
+        sheetTargetMod=mod;
+        var si=document.getElementById("sheetInput");
+        si.value="";
+        si.click();
+      }
+      document.getElementById("sheetInput").addEventListener("change",function(){
+        var file=this.files[0]; this.value="";
+        var mod=sheetTargetMod;
+        if(!file||!mod) return;
+        var name=file.name||"";
+        var isXlsx=/\.xlsx$/i.test(name), isCsv=/\.csv$/i.test(name);
+        if(!isXlsx&&!isCsv){ toast("只支持 .xlsx 和 .csv 文件；.xls 请先在 WPS / Excel 里另存为 .xlsx 或 .csv"); return; }
+        var reader=new FileReader();
+        reader.onload=function(){
+          var p=isXlsx?parseXlsxGrid(reader.result):Promise.resolve(parseCsvGrid(decodeText(reader.result)));
+          p.then(function(grid){ showImportPreview(mod,grid,name); })
+           .catch(function(err){ toast("表格没读出来"+(err&&err.message?("："+err.message):"")+"。可以另存为 .csv 再试一次"); });
+        };
+        reader.onerror=function(){ toast("文件读取失败，换个文件再试"); };
+        reader.readAsArrayBuffer(file);
+      });
+      function downloadTemplate(mod){
+        var head=mod.fields.filter(function(f){ return !f.computed; }).map(function(f){ return f.label; });
+        download(mod.name+"_导入模板.csv","﻿"+head.join(",")+"\r\n","text/csv;charset=utf-8");
+        toast("模板已下载：把旧数据按列粘进去（列顺序可以不一样），再用「从表格导入」导回来");
+      }
+    </script>
+  </body>
+</html>
